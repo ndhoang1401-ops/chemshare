@@ -376,9 +376,17 @@ export const COMPOUNDS: CompoundEntry[] = [
   { formula: "Sn", name: "Thiếc", category: "GAS_ELEMENT" },
 ];
 
-/** Tìm theo công thức (khớp chính xác, không phân biệt hoa thường) hoặc theo tên/tên thường gọi (khớp một phần). */
+export function normalizeChemicalSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase();
+}
+
+/** Tìm theo công thức hoặc theo tên/tên thường gọi, không phân biệt dấu tiếng Việt. */
 export function searchCompounds(query: string): CompoundEntry[] {
-  const q = query.trim().toLowerCase();
+  const q = normalizeChemicalSearchText(query.trim());
   if (!q) return [];
 
   const exactFormula = COMPOUNDS.filter((c) => c.formula.toLowerCase() === q);
@@ -386,8 +394,8 @@ export function searchCompounds(query: string): CompoundEntry[] {
 
   return COMPOUNDS.filter(
     (c) =>
-      c.formula.toLowerCase().includes(q) ||
-      c.name.toLowerCase().includes(q) ||
-      c.commonName?.toLowerCase().includes(q),
+      normalizeChemicalSearchText(c.formula).includes(q) ||
+      normalizeChemicalSearchText(c.name).includes(q) ||
+      normalizeChemicalSearchText(c.commonName ?? "").includes(q),
   );
 }

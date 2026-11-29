@@ -13,8 +13,8 @@ export default function FormulaLookupPage() {
         Tra cứu công thức hóa học
       </h1>
       <p className="text-ink-soft mt-2 max-w-xl text-sm">
-        {COMPOUNDS.length} hợp chất thường gặp trong chương trình phổ thông —
-        axit, bazơ, muối, oxit và hợp chất hữu cơ.
+        Tra cứu {COMPOUNDS.length} hợp chất thường gặp theo tên hoặc công thức;
+        mở Google để tìm thêm khi thư viện nội bộ chưa có chất cần tìm.
       </p>
 
       <div className="mt-8">

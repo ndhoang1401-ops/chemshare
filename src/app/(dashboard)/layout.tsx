@@ -5,9 +5,10 @@ import { USER_ROLES } from "@/lib/constants";
 import { Avatar } from "@/components/ui/avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { NavLink } from "@/components/layout/nav-link";
+import { MessagesNavLink } from "@/components/messages/messages-nav-link";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { User, Upload, Bell, ShieldCheck } from "lucide-react";
+import { User, Upload, Bell, ShieldCheck, Mail } from "lucide-react";
 
 const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
 
@@ -62,6 +63,12 @@ export default async function DashboardLayout({
               href="/upload"
               label="Đăng tải"
               icon={<Upload className="h-3.5 w-3.5" />}
+            />
+            <MessagesNavLink />
+            <NavLink
+              href="/mail"
+              label="Hộp thư"
+              icon={<Mail className="h-3.5 w-3.5" />}
             />
             <NavLink
               href="/notifications"

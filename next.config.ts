@@ -113,6 +113,10 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/mail/support/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
     ];
   },
 };

@@ -119,11 +119,30 @@ export const RATE_LIMITS = {
   register: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
   /** Quên mật khẩu — chặn spam email đặt lại mật khẩu tới 1 hộp thư. */
   forgotPassword: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
+  /** Đăng nhập hộp thư nội bộ — tách giới hạn khỏi đăng nhập website. */
+  mailboxLogin: { windowSeconds: 5 * 60, max: 8 } satisfies RateLimitConfig,
+  /** Yêu cầu khôi phục hộp thư gửi tới quản trị viên. */
+  mailboxSupport: {
+    windowSeconds: 60 * 60,
+    max: 3,
+  } satisfies RateLimitConfig,
+  /** Thiết lập/đổi mật khẩu hộp thư khi đang đăng nhập website. */
+  mailboxPassword: {
+    windowSeconds: 60 * 60,
+    max: 5,
+  } satisfies RateLimitConfig,
   /** Upload — chặn spam tài liệu rác vào hàng chờ duyệt. */
   upload: { windowSeconds: 60 * 60, max: 20 } satisfies RateLimitConfig,
   /** Tải xuống — nới hơn nhiều, đây là thao tác bình thường của người
    * dùng đã đăng nhập, chỉ cần chặn kịch bản script tải hàng loạt. */
   download: { windowSeconds: 10 * 60, max: 60 } satisfies RateLimitConfig,
+  /** Gửi tin nhắn — giới hạn spam từ tài khoản đã đăng nhập. */
+  messageSend: { windowSeconds: 10 * 60, max: 60 } satisfies RateLimitConfig,
+  /** Tạo/mở cuộc trò chuyện — chặn tạo hàng loạt hội thoại rỗng. */
+  messageConversation: {
+    windowSeconds: 10 * 60,
+    max: 30,
+  } satisfies RateLimitConfig,
   default: {
     windowSeconds: Number(process.env.RATE_LIMIT_WINDOW_SECONDS) || 60,
     max: Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 30,

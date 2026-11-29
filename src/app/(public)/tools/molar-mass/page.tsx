@@ -13,8 +13,8 @@ export default function MolarMassPage() {
         Tính khối lượng mol
       </h1>
       <p className="text-ink-soft mt-2 max-w-xl text-sm">
-        Nhập công thức bất kỳ — hỗ trợ ngoặc lồng nhau và hydrat (nước kết tinh,
-        vd. CuSO4.5H2O).
+        Tìm và chọn nhiều chất để so sánh khối lượng mol, hoặc tự nhập công thức
+        bất kỳ — hỗ trợ ngoặc lồng nhau và hydrat (vd. CuSO4.5H2O).
       </p>
 
       <div className="mt-8">

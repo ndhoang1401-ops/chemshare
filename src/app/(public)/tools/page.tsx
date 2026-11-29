@@ -19,35 +19,35 @@ const TOOLS = [
     icon: Atom,
     title: "Bảng tuần hoàn nguyên tố",
     description:
-      "Tra cứu đầy đủ 118 nguyên tố: khối lượng nguyên tử, số proton/electron, cấu hình electron.",
+      "Khám phá 118 nguyên tố và mô hình 3D hạt nhân, đám mây electron có thể xoay theo góc nhìn.",
   },
   {
     href: "/tools/molar-mass",
     icon: Scale,
     title: "Tính khối lượng mol",
     description:
-      "Nhập công thức bất kỳ (kể cả ngoặc lồng nhau, hydrat) — tính khối lượng mol và tỉ lệ % từng nguyên tố.",
+      "Tìm và chọn nhiều chất để so sánh, hoặc nhập công thức tự do để xem khối lượng mol và thành phần.",
   },
   {
     href: "/tools/equation-balancer",
     icon: Calculator,
     title: "Cân bằng phương trình",
     description:
-      "Tự động cân bằng phương trình hóa học bất kỳ bằng đại số tuyến tính, kể cả phản ứng oxi hóa khử phức tạp.",
+      "Tìm chất, ghép hai vế bằng dấu cộng và mũi tên, rồi tự động tính hệ số cân bằng.",
   },
   {
     href: "/tools/concentration-converter",
     icon: FlaskConical,
     title: "Chuyển đổi nồng độ",
     description:
-      "Quy đổi giữa nồng độ mol, nồng độ phần trăm và khối lượng riêng dung dịch.",
+      "Quy đổi nồng độ mol, phần trăm khối lượng và khối lượng riêng với ví dụ điền nhanh.",
   },
   {
     href: "/tools/formula-lookup",
     icon: Search,
     title: "Tra cứu công thức",
     description:
-      "Gần 150 hợp chất thường gặp — tìm theo tên hóa học, tên thường gọi hoặc công thức.",
+      "Tìm trong thư viện hợp chất; mở Google để tra cứu thêm khi chưa có kết quả nội bộ.",
   },
 ];
 

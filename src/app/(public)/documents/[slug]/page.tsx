@@ -116,7 +116,12 @@ export default async function DocumentDetailPage({
       <div className="text-ink-soft mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span>
           Đăng bởi{" "}
-          <span className="text-ink">{document.uploader.displayName}</span>
+          <Link
+            href={`/members/${document.uploader.id}`}
+            className="text-ink hover:text-flame hover:underline"
+          >
+            {document.uploader.displayName}
+          </Link>
         </span>
         <span>
           {document.createdAt.toLocaleDateString("vi-VN", {

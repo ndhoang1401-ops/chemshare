@@ -1,7 +1,7 @@
 import nodemailer from "nodemailer";
 import { SITE_NAME } from "@/lib/constants";
 
-const isSmtpConfigured =
+export const isSmtpConfigured =
   !!process.env.EMAIL_SERVER_HOST &&
   process.env.EMAIL_SERVER_HOST !== "smtp.example.com";
 
@@ -24,6 +24,7 @@ interface SendMailInput {
   subject: string;
   html: string;
   text: string;
+  logFallbackContent?: boolean;
 }
 
 /**
@@ -32,10 +33,18 @@ interface SendMailInput {
  * dung email được in ra console thay vì làm hỏng luồng đăng ký/đặt lại
  * mật khẩu — giúp phát triển/test local không cần SMTP thật.
  */
-export async function sendMail({ to, subject, html, text }: SendMailInput) {
+export async function sendMail({
+  to,
+  subject,
+  html,
+  text,
+  logFallbackContent = true,
+}: SendMailInput): Promise<boolean> {
   if (!transporter) {
-    logToConsole(to, subject, text, "Chưa cấu hình SMTP (EMAIL_SERVER_HOST)");
-    return;
+    if (logFallbackContent) {
+      logToConsole(to, subject, text, "Chưa cấu hình SMTP (EMAIL_SERVER_HOST)");
+    }
+    return false;
   }
 
   try {
@@ -46,9 +55,13 @@ export async function sendMail({ to, subject, html, text }: SendMailInput) {
       html,
       text,
     });
+    return true;
   } catch (error) {
     console.error("[email] Gửi email thất bại:", error);
-    logToConsole(to, subject, text, "Gửi SMTP thất bại, xem lỗi phía trên");
+    if (logFallbackContent) {
+      logToConsole(to, subject, text, "Gửi SMTP thất bại, xem lỗi phía trên");
+    }
+    return false;
   }
 }
 
@@ -104,6 +117,39 @@ Liên kết có hiệu lực trong 1 giờ. Nếu bạn không yêu cầu đặt
     <p style="font-size:13px;color:#666;">Liên kết có hiệu lực trong 1 giờ. Nếu bạn không yêu cầu, vui lòng bỏ qua email này — mật khẩu hiện tại vẫn an toàn.</p>
   `);
 
+  return { subject, text, html };
+}
+
+export function buildSupportTicketCreatedEmail(
+  ticketReference: string,
+  ticketUrl: string,
+) {
+  const subject = `Đã nhận yêu cầu hỗ trợ ${ticketReference} — ${SITE_NAME}`;
+  const text = `Chúng tôi đã nhận yêu cầu hỗ trợ ${ticketReference}. Theo dõi trạng thái và phản hồi của quản trị viên tại:\n\n${ticketUrl}\n\nLiên kết riêng tư này có hiệu lực trong 30 ngày.`;
+  const html = emailLayout(`
+    <p>Chúng tôi đã nhận yêu cầu hỗ trợ <strong>${escapeHtml(ticketReference)}</strong>.</p>
+    <p style="text-align:center; margin: 32px 0;">
+      <a href="${escapeHtml(ticketUrl)}" style="background:#1d7a6e;color:#ffffff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:600;display:inline-block;">Theo dõi yêu cầu</a>
+    </p>
+    <p style="font-size:13px;color:#666;">Liên kết riêng tư này có hiệu lực trong 30 ngày.</p>
+  `);
+  return { subject, text, html };
+}
+
+export function buildSupportTicketReplyEmail(
+  ticketReference: string,
+  reply: string,
+  ticketUrl: string,
+) {
+  const subject = `Quản trị viên đã phản hồi yêu cầu ${ticketReference}`;
+  const text = `Quản trị viên đã phản hồi yêu cầu hỗ trợ của bạn:\n\n${reply}\n\nXem toàn bộ yêu cầu tại:\n${ticketUrl}`;
+  const html = emailLayout(`
+    <p>Quản trị viên đã phản hồi yêu cầu hỗ trợ <strong>${escapeHtml(ticketReference)}</strong>:</p>
+    <p style="white-space:pre-wrap;">${escapeHtml(reply)}</p>
+    <p style="text-align:center; margin: 32px 0;">
+      <a href="${escapeHtml(ticketUrl)}" style="background:#1d7a6e;color:#ffffff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:600;display:inline-block;">Xem yêu cầu</a>
+    </p>
+  `);
   return { subject, text, html };
 }
 

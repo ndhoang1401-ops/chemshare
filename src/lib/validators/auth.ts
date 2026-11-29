@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const email = z
+export const email = z
   .string({ error: "Vui lòng nhập email" })
   .trim()
   .toLowerCase()
@@ -24,11 +24,23 @@ export const registerSchema = z
     email,
     password,
     confirmPassword: z.string({ error: "Vui lòng nhập lại mật khẩu" }),
+    mailboxPassword: password,
+    confirmMailboxPassword: z.string({
+      error: "Vui lòng nhập lại mật khẩu hộp thư",
+    }),
     displayName,
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Mật khẩu nhập lại không khớp",
     path: ["confirmPassword"],
+  })
+  .refine((data) => data.mailboxPassword === data.confirmMailboxPassword, {
+    message: "Mật khẩu hộp thư nhập lại không khớp",
+    path: ["confirmMailboxPassword"],
+  })
+  .refine((data) => data.password !== data.mailboxPassword, {
+    message: "Mật khẩu hộp thư phải khác mật khẩu website",
+    path: ["mailboxPassword"],
   });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

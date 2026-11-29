@@ -12,8 +12,8 @@ export default function EquationBalancerPage() {
         Cân bằng phương trình hóa học
       </h1>
       <p className="text-ink-soft mt-2 max-w-xl text-sm">
-        Tự động tính hệ số cân bằng bằng đại số tuyến tính — giải được mọi
-        phương trình hợp lệ, kể cả phản ứng oxi hóa khử nhiều chất.
+        Tìm chất theo tên hoặc công thức, ghép hai vế bằng dấu cộng và mũi tên
+        rồi tự động tính hệ số bằng đại số tuyến tính.
       </p>
 
       <div className="mt-8">

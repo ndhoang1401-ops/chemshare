@@ -70,6 +70,15 @@ enum TokenType {
   @@map("token_type")
 }
 
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_USER
+  RESOLVED
+
+  @@map("support_ticket_status")
+}
+
 // ─────────────────────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────────────────────
@@ -89,12 +98,17 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
-  documents           Document[]           @relation("UploadedDocuments")
-  reviews             Review[]             @relation("ModeratorReviews")
-  downloads           Download[]
-  notifications       Notification[]
-  verificationTokens  VerificationToken[]
-  activityLogs        ActivityLog[]
+  documents            Document[]           @relation("UploadedDocuments")
+  reviews              Review[]             @relation("ModeratorReviews")
+  downloads            Download[]
+  notifications        Notification[]
+  verificationTokens   VerificationToken[]
+  activityLogs         ActivityLog[]
+  conversationsAsUserA DirectConversation[] @relation("ConversationUserA")
+  conversationsAsUserB DirectConversation[] @relation("ConversationUserB")
+  sentMessages         DirectMessage[]      @relation("DirectMessageSender")
+  internalMailbox      InternalMailbox?
+  supportReplies       SupportTicketReply[]
 
   @@index([role])
   @@map("users")
@@ -130,16 +144,16 @@ model Document {
   uploaderId String @map("uploader_id")
   uploader   User   @relation("UploadedDocuments", fields: [uploaderId], references: [id], onDelete: Cascade)
 
-  fileUrl    String @map("file_url")
-  fileName   String @map("file_name")
-  fileType   String @map("file_type")
+  fileUrl    String  @map("file_url")
+  fileName   String  @map("file_name")
+  fileType   String  @map("file_type")
   /// Dung lượng file tính theo byte
-  fileSize   Int    @map("file_size")
+  fileSize   Int     @map("file_size")
   previewUrl String? @map("preview_url")
 
-  status         DocumentStatus @default(PENDING)
-  downloadCount  Int            @default(0) @map("download_count")
-  viewCount      Int            @default(0) @map("view_count")
+  status        DocumentStatus @default(PENDING)
+  downloadCount Int            @default(0) @map("download_count")
+  viewCount     Int            @default(0) @map("view_count")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -198,6 +212,110 @@ model Notification {
 
   @@index([userId, isRead])
   @@map("notifications")
+}
+
+model DirectConversation {
+  id      String @id @default(cuid())
+  userAId String @map("user_a_id")
+  userA   User   @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId String @map("user_b_id")
+  userB   User   @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  userAReadAt DateTime? @map("user_a_read_at")
+  userBReadAt DateTime? @map("user_b_read_at")
+
+  messages  DirectMessage[]
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@unique([userAId, userBId])
+  @@index([userAId, updatedAt])
+  @@index([userBId, updatedAt])
+  @@map("direct_conversations")
+}
+
+model DirectMessage {
+  id             String             @id @default(cuid())
+  conversationId String             @map("conversation_id")
+  conversation   DirectConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String             @map("sender_id")
+  sender         User               @relation("DirectMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  content        String             @db.VarChar(2000)
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  @@index([conversationId, createdAt])
+  @@map("direct_messages")
+}
+
+model InternalMailbox {
+  id           String                   @id @default(cuid())
+  userId       String                   @unique @map("user_id")
+  user         User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passwordHash String                   @map("password_hash")
+  messages     InternalMailboxMessage[]
+  sessions     InternalMailboxSession[]
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  updatedAt    DateTime                 @updatedAt @map("updated_at")
+
+  @@map("internal_mailboxes")
+}
+
+model InternalMailboxMessage {
+  id        String          @id @default(cuid())
+  mailboxId String          @map("mailbox_id")
+  mailbox   InternalMailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  fromName  String          @map("from_name")
+  subject   String
+  bodyText  String          @map("body_text") @db.Text
+  actionUrl String?         @map("action_url")
+  isRead    Boolean         @default(false) @map("is_read")
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@index([mailboxId, createdAt])
+  @@index([mailboxId, isRead, createdAt])
+  @@map("internal_mailbox_messages")
+}
+
+model InternalMailboxSession {
+  id        String          @id @default(cuid())
+  mailboxId String          @map("mailbox_id")
+  mailbox   InternalMailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  tokenHash String          @unique @map("token_hash")
+  expiresAt DateTime        @map("expires_at")
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@index([mailboxId, expiresAt])
+  @@map("internal_mailbox_sessions")
+}
+
+model SupportTicket {
+  id              String               @id @default(cuid())
+  accountEmail    String               @map("account_email")
+  contactEmail    String               @map("contact_email")
+  message         String               @db.Text
+  accessExpiresAt DateTime             @map("access_expires_at")
+  status          SupportTicketStatus  @default(OPEN)
+  replies         SupportTicketReply[]
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  @@index([status, updatedAt])
+  @@index([createdAt])
+  @@map("support_tickets")
+}
+
+model SupportTicketReply {
+  id         String        @id @default(cuid())
+  ticketId   String        @map("ticket_id")
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId   String?       @map("author_id")
+  author     User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String        @map("author_name")
+  body       String        @db.Text
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  @@index([ticketId, createdAt])
+  @@map("support_ticket_replies")
 }
 
 /// Token dùng chung cho xác thực email và đặt lại mật khẩu (Giai đoạn 2).

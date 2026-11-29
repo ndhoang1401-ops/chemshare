@@ -5,6 +5,7 @@ import { hashPassword } from "@/lib/password";
 import { registerSchema } from "@/lib/validators/auth";
 import { createVerificationToken } from "@/lib/tokens";
 import { sendMail, buildVerificationEmail } from "@/lib/email";
+import { getAppUrl } from "@/lib/app-url";
 import { getClientIp, rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, password, displayName } = parsed.data;
+  const { email, password, mailboxPassword, displayName } = parsed.data;
 
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -50,14 +51,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const passwordHash = await hashPassword(password);
+    const [passwordHash, mailboxPasswordHash] = await Promise.all([
+      hashPassword(password),
+      hashPassword(mailboxPassword),
+    ]);
 
     const user = await prisma.user.create({
-      data: { email, passwordHash, displayName },
+      data: {
+        email,
+        passwordHash,
+        displayName,
+        internalMailbox: { create: { passwordHash: mailboxPasswordHash } },
+      },
     });
 
     const token = await createVerificationToken(user.id, "EMAIL_VERIFICATION");
-    const verifyUrl = `${process.env.APP_URL}/verify-email?token=${token}`;
+    const verifyUrl = `${getAppUrl()}/verify-email?token=${token}`;
     const { subject, text, html } = buildVerificationEmail(
       user.displayName,
       verifyUrl,

@@ -12,8 +12,8 @@ export default function PeriodicTablePage() {
         Bảng tuần hoàn nguyên tố
       </h1>
       <p className="text-ink-soft mt-2 max-w-xl text-sm">
-        Đầy đủ 118 nguyên tố. Bấm vào một ô để xem chi tiết, hoặc gõ tên/ký hiệu
-        để tìm nhanh.
+        Đầy đủ 118 nguyên tố. Chọn một ô để khám phá mô hình nguyên tử 3D, hạt
+        nhân và đám mây electron; rê chuột hoặc kéo để đổi góc nhìn.
       </p>
 
       <div className="mt-8">

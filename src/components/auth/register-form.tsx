@@ -17,6 +17,8 @@ interface RegisterFormState {
   email: string;
   password: string;
   confirmPassword: string;
+  mailboxPassword: string;
+  confirmMailboxPassword: string;
 }
 
 interface FieldErrors {
@@ -24,6 +26,8 @@ interface FieldErrors {
   email?: string[];
   password?: string[];
   confirmPassword?: string[];
+  mailboxPassword?: string[];
+  confirmMailboxPassword?: string[];
 }
 
 const initialForm: RegisterFormState = {
@@ -31,6 +35,8 @@ const initialForm: RegisterFormState = {
   email: "",
   password: "",
   confirmPassword: "",
+  mailboxPassword: "",
+  confirmMailboxPassword: "",
 };
 
 export function RegisterForm() {
@@ -81,7 +87,8 @@ export function RegisterForm() {
         <p className="text-ink-soft mt-3 text-sm leading-relaxed">
           Chúng tôi đã gửi một liên kết xác thực tới{" "}
           <strong className="text-ink">{submittedEmail}</strong>. Vui lòng mở
-          email và bấm vào liên kết để hoàn tất đăng ký.
+          email và bấm vào liên kết để hoàn tất đăng ký. Mật khẩu hộp thư nội
+          bộ bạn vừa tạo sẽ dùng riêng để xem thư khôi phục.
         </p>
         <Link
           href="/login"
@@ -160,6 +167,42 @@ export function RegisterForm() {
           onChange={update("confirmPassword")}
         />
         <FieldError>{fieldErrors.confirmPassword?.[0]}</FieldError>
+      </div>
+
+      <div className="border-line space-y-4 rounded-2xl border p-4">
+        <div>
+          <h2 className="text-sm font-semibold">Hộp thư nội bộ</h2>
+          <p className="text-ink-soft mt-1 text-xs leading-relaxed">
+            Tạo mật khẩu riêng, khác mật khẩu website. Dùng email tài khoản và
+            mật khẩu này để xem liên kết khôi phục.
+          </p>
+        </div>
+        <div>
+          <Label htmlFor="mailboxPassword">Mật khẩu hộp thư</Label>
+          <Input
+            id="mailboxPassword"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={form.mailboxPassword}
+            onChange={update("mailboxPassword")}
+          />
+          <FieldError>{fieldErrors.mailboxPassword?.[0]}</FieldError>
+        </div>
+        <div>
+          <Label htmlFor="confirmMailboxPassword">
+            Nhập lại mật khẩu hộp thư
+          </Label>
+          <Input
+            id="confirmMailboxPassword"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={form.confirmMailboxPassword}
+            onChange={update("confirmMailboxPassword")}
+          />
+          <FieldError>{fieldErrors.confirmMailboxPassword?.[0]}</FieldError>
+        </div>
       </div>
 
       <Button type="submit" className="w-full" disabled={isPending}>

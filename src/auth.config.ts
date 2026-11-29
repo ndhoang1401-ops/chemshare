@@ -18,6 +18,8 @@ const PROTECTED_PREFIXES = [
   "/upload",
   "/my-documents",
   "/notifications",
+  "/messages",
+  "/mail/setup",
 ];
 
 /** Yêu cầu vai trò Moderator hoặc Admin. */

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+const noStoreHeaders = { "Cache-Control": "no-store" };
+
 /**
  * Health check cho Vercel, Docker hoặc orchestrator — không chỉ xác
  * nhận app đang chạy (điều đó thì port mở là đủ biết) mà còn xác nhận DB thật sự kết nối
@@ -13,9 +15,15 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ status: "ok" });
+    return NextResponse.json(
+      { status: "ok", checks: { database: "ok" } },
+      { headers: noStoreHeaders },
+    );
   } catch (error) {
     console.error("[health] Không kết nối được database:", error);
-    return NextResponse.json({ status: "error" }, { status: 503 });
+    return NextResponse.json(
+      { status: "error", checks: { database: "error" } },
+      { status: 503, headers: noStoreHeaders },
+    );
   }
 }

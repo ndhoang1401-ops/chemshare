@@ -134,6 +134,8 @@ export const config = {
     "/upload/:path*",
     "/my-documents/:path*",
     "/notifications/:path*",
+    "/messages/:path*",
+    "/mail/setup/:path*",
     "/admin/:path*",
     "/api/:path*",
   ],

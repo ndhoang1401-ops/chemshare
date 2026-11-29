@@ -15,6 +15,8 @@ const ACTION_LABELS: Record<string, string> = {
   "user.unlock": "Mở khóa tài khoản",
   "category.create": "Thêm danh mục",
   "category.delete": "Xóa danh mục",
+  "support_ticket.create": "Tạo yêu cầu hỗ trợ",
+  "support_ticket.update": "Cập nhật yêu cầu hỗ trợ",
 };
 
 function describeMetadata(action: string, metadata: unknown): string | null {
@@ -35,6 +37,14 @@ function describeMetadata(action: string, metadata: unknown): string | null {
   }
   if (action === "category.create" && typeof m.name === "string") {
     return `"${m.name}"`;
+  }
+  if (
+    action === "support_ticket.update" &&
+    typeof m.from === "string" &&
+    typeof m.to === "string"
+  ) {
+    const reply = m.replied === true ? " · đã gửi phản hồi" : "";
+    return `Trạng thái ${m.from} → ${m.to}${reply}`;
   }
   return null;
 }
@@ -74,7 +84,11 @@ export default async function AdminLogsPage() {
                   {ACTION_LABELS[log.action] ?? log.action}
                 </span>
                 <span className="text-ink-soft">
-                  bởi {log.user?.displayName ?? "(đã xóa)"}
+                  bởi{" "}
+                  {log.user?.displayName ??
+                    (log.action === "support_ticket.create"
+                      ? "người gửi"
+                      : "(đã xóa)")}
                 </span>
                 {detail && (
                   <span className="text-ink-soft italic">{detail}</span>

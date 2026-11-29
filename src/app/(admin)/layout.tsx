@@ -15,6 +15,7 @@ import {
   Users,
   FolderKanban,
   ScrollText,
+  LifeBuoy,
 } from "lucide-react";
 
 const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
@@ -101,6 +102,12 @@ export default async function AdminLayout({
                   href="/admin/logs"
                   label="Nhật ký"
                   icon={<ScrollText className="h-3.5 w-3.5" />}
+                />
+                <NavLink
+                  href="/admin/support"
+                  label="Hỗ trợ"
+                  icon={<LifeBuoy className="h-3.5 w-3.5" />}
+                  matchPrefix
                 />
               </>
             )}

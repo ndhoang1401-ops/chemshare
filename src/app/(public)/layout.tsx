@@ -5,8 +5,10 @@ import { Avatar } from "@/components/ui/avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { MessagesNavLink } from "@/components/messages/messages-nav-link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { Mail } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/search", label: "Tìm tài liệu" },
@@ -39,6 +41,13 @@ export default async function PublicLayout({
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href="/mail"
+                className="text-ink-soft hover:bg-paper-raised hover:text-flame rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+              >
+                Hộp thư
+              </Link>
+              {session?.user && <MessagesNavLink variant="public" />}
             </nav>
           </div>
 
@@ -105,6 +114,14 @@ export default async function PublicLayout({
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/mail"
+              className="text-ink-soft hover:bg-paper-raised hover:text-flame rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors"
+            >
+              <Mail className="mr-1 inline size-3.5" />
+              Hộp thư
+            </Link>
+            {session?.user && <MessagesNavLink variant="public" />}
             {session?.user && (
               <Link
                 href="/upload"
@@ -211,6 +228,26 @@ export default async function PublicLayout({
           <p className="border-line text-ink-soft mt-10 border-t pt-5 text-xs">
             © {new Date().getFullYear()} {SITE_NAME}. Created by Nguyễn Doãn
             Hoàng.
+          </p>
+          <p className="mt-3 text-xs">
+            <a
+              href="/gioi-thieu-du-an-va-phap-luat-viet-nam.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-flame hover:underline"
+            >
+              Mở PDF: Giới thiệu dự án và tham khảo pháp lý
+            </a>
+          </p>
+          <p className="mt-2 text-xs">
+            <a
+              href="/huong-dan-su-dung-nguyen-to.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-flame hover:underline"
+            >
+              Mở PDF: Hướng dẫn sử dụng website
+            </a>
           </p>
         </div>
       </footer>

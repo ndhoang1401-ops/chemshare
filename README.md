@@ -50,7 +50,9 @@ này, không cần sửa gì thêm.
 không chạy được trên máy bạn, tạo một database miễn phí ở
 [Neon](https://neon.tech) hoặc [Supabase](https://supabase.com) (vài phút,
 không cần cài gì), rồi dán connection string họ cung cấp vào
-`DATABASE_URL` trong `.env`.
+`DATABASE_URL` trong `.env`. Nếu dùng connection pool, đặt thêm
+`DIRECT_URL` là chuỗi kết nối trực tiếp để Prisma có thể lấy advisory lock
+khi chạy migration.
 
 ```bash
 # 3. Sinh Prisma Client + áp migration database
@@ -87,6 +89,20 @@ thực/đặt lại mật khẩu sẽ được **in thẳng ra terminal** đang 
 `npm run dev` (kèm link để bấm), không cần SMTP thật để test luồng đăng
 ký/quên mật khẩu.
 
+### Hộp thư nội bộ
+
+Khi đăng ký, mỗi thành viên tạo thêm mật khẩu riêng cho hộp thư nội bộ
+(`/mail`), tách biệt với mật khẩu đăng nhập website. Sau khi xác thực email,
+liên kết đặt lại mật khẩu website sẽ được gửi vào hộp thư này. Thành viên cũ
+có thể đăng nhập website rồi thiết lập hộp thư tại `/mail/setup`. Nếu mất
+quyền truy cập cả hai tài khoản, dùng `/mail/contact-admin` để tạo yêu cầu
+hỗ trợ. Người gửi nhận một liên kết riêng để theo dõi; Admin xử lý tại
+`/admin/support`, cập nhật trạng thái và gửi phản hồi qua email nếu đã cấu
+hình SMTP. Hãy lưu liên kết theo dõi ngay sau khi gửi; email xác nhận có thể
+không gửi được nếu SMTP chưa được cấu hình. Liên kết theo dõi hết hạn sau 30
+ngày. Email xác thực ban đầu vẫn cần SMTP hoặc link in ra terminal để bảo đảm
+xác nhận quyền sở hữu địa chỉ email.
+
 ### Chưa cấu hình Cloudflare R2 / AWS S3?
 
 Cũng không sao — khi chưa điền đủ 4 biến `STORAGE_*` trong `.env`, file
@@ -105,11 +121,11 @@ file upload).
 ### 1. Tạo database trên Neon
 
 1. Đăng ký/đăng nhập [neon.tech](https://neon.tech), tạo 1 project mới
-2. Vào project → **Connection string** → chọn nhánh **Pooled connection**
-   (KHÔNG chọn "Direct connection" — pooled mới chịu được nhiều kết nối
-   đồng thời như Vercel serverless tạo ra)
+2. Vào project → **Connection string** → lấy cả **Pooled connection** và
+   **Direct connection**. Pooled dùng cho ứng dụng chạy trên Vercel; direct
+   dùng riêng để chạy migration Prisma và lấy advisory lock.
 3. Copy chuỗi dạng `postgresql://...@ep-xxx-pooler.../neondb?sslmode=require`
-   — đây là giá trị `DATABASE_URL` sẽ dùng ở bước 4
+   làm `DATABASE_URL`; chuỗi direct làm `DIRECT_URL` ở bước 4.
 
 ### 2. Tạo bucket lưu file trên Cloudflare R2
 
@@ -136,6 +152,7 @@ file upload).
    | Biến                        | Giá trị                                                  |
    | --------------------------- | --------------------------------------------------------- |
    | `DATABASE_URL`               | chuỗi Neon lấy ở bước 1                                    |
+   | `DIRECT_URL`                 | chuỗi Neon Direct connection lấy ở bước 1                   |
    | `AUTH_SECRET`                 | chạy `openssl rand -base64 32` (Windows: xem ghi chú dưới) |
    | `AUTH_URL`                   | để tạm `https://ten-project.vercel.app` (Vercel cho biết tên chính xác ngay khi Import xong — sửa lại sau nếu cần) |
    | `APP_URL`                     | giống `AUTH_URL`                                           |
@@ -181,6 +198,59 @@ git push
 Vercel tự động deploy lại mỗi khi bạn `push` lên GitHub — không cần làm
 gì thêm.
 
+## Kiểm thử E2E (Playwright)
+
+Các bài kiểm thử tạo tài khoản, tin nhắn, tài liệu PDF và yêu cầu hỗ trợ
+tạm thời. Chúng chỉ chạy với PostgreSQL cục bộ có tên database chứa `e2e`
+hoặc `test`; cấu hình sẽ từ chối host bên ngoài và không tái sử dụng server
+đang chạy. Không dùng database Neon/production cho E2E.
+
+1. Tạo database PostgreSQL riêng tên `chemshare_e2e` và đặt chuỗi kết nối
+   cục bộ trong PowerShell:
+
+   ```powershell
+   $env:E2E_DATABASE_URL = "postgresql://postgres:password@localhost:5432/chemshare_e2e"
+   $env:DIRECT_URL = $env:E2E_DATABASE_URL
+   npm run db:deploy
+   ```
+
+2. Cài trình duyệt Playwright (chỉ cần lần đầu), rồi chạy bộ test:
+
+   ```powershell
+   npx playwright install chromium
+   npm run test:e2e
+   Remove-Item Env:E2E_DATABASE_URL
+   Remove-Item Env:DIRECT_URL
+   ```
+
+Test tự tạo và dọn fixture có tiền tố riêng cho từng lượt chạy. Chỉ các
+fixture đó bị xóa; không reset hoặc truncate database. Các luồng được bao
+phủ gồm đặt lại mật khẩu vào mailbox, chat, xem trước/tải PDF, quyền Admin
+và xử lý yêu cầu hỗ trợ.
+
+## Sao lưu và kiểm tra tình trạng
+
+- Health endpoint `GET /api/health` kiểm tra kết nối database, không trả
+  thông tin nhạy cảm và không cache kết quả. Dùng `npm run health:check` để
+  kiểm tra `http://localhost:3000/api/health`, hoặc đặt `HEALTH_URL` trong
+  PowerShell để kiểm tra URL triển khai.
+- Sao lưu PostgreSQL qua `pg_dump` dạng custom archive:
+
+  ```powershell
+  $env:DIRECT_URL = "postgresql://..."
+  npm run backup:db
+  ```
+
+  Mặc định file được lưu ngoài repository tại
+  `%USERPROFILE%\.chemshare\backups`. Có thể đặt `CHEMSHARE_BACKUP_DIR` để
+  chọn thư mục khác, nhưng thư mục phải nằm ngoài repository. Script không
+  tự xóa bản sao cũ; bảo vệ backup vì chúng chứa toàn bộ dữ liệu ứng dụng.
+- Cài PostgreSQL command-line tools để có `pg_dump`. Luyện khôi phục bằng
+  `pg_restore` vào một database trống riêng trước khi cần phục hồi thật;
+  không chạy tùy chọn ghi đè trên database production nếu chưa có kế hoạch
+  và xác nhận rõ ràng. Lên lịch `npm run backup:db` và
+  `npm run health:check` bằng Task Scheduler/cron theo nhu cầu vận hành.
+
 ## Script
 
 ```bash
@@ -195,19 +265,25 @@ npm run db:migrate            # tạo + áp dụng migration mới (dev)
 npm run db:deploy              # áp migration đã có, KHÔNG tạo mới (Vercel tự chạy qua script "vercel-build" mỗi lần deploy, không cần gọi tay)
 npm run db:seed                # chạy lại seed dữ liệu mẫu
 npm run db:studio                # mở Prisma Studio (xem/sửa dữ liệu qua UI)
+npm run test:unit                # unit test token hỗ trợ và escaping email
+npm run test:e2e                # E2E trên database test PostgreSQL cục bộ
+npm run backup:db               # sao lưu DIRECT_URL bằng pg_dump
+npm run health:check            # kiểm tra /api/health
 ```
 
 ## Cấu trúc thư mục
 
 ```
 prisma/           # schema.prisma, migrations, seed.ts (ở gốc dự án — quy ước của Prisma CLI)
+public/           # Tệp tĩnh; gồm PDF giới thiệu dự án và tham khảo pháp lý
 src/
   app/
-    (public)/     # Trang chủ, tìm kiếm, chi tiết tài liệu, tiện ích Hóa học
+    (public)/     # Trang chủ, tìm kiếm, hồ sơ thành viên, tài liệu, tiện ích Hóa học
     (auth)/       # Đăng ký, đăng nhập, quên/đặt lại mật khẩu, xác thực email
     (dashboard)/  # Hồ sơ, đăng tải, tài liệu của tôi, thông báo
+    (mail)/       # Hộp thư nội bộ, đăng nhập và thiết lập mật khẩu hộp thư
     (admin)/      # Dashboard quản trị, phê duyệt, quản lý người dùng/danh mục
-    api/          # Route handlers
+    api/          # Route handlers cho auth, tài liệu, tin nhắn và hộp thư
   components/     # UI components theo domain (ui, layout, documents, admin, tools, auth)
   lib/            # Tiện ích dùng chung, hằng số, validators (Zod)
   server/         # Lớp service & repository (business logic tách khỏi route handler)
@@ -223,6 +299,16 @@ Mỗi thư mục còn trống hiện có một `README.md` ghi rõ giai đoạn 
 
 Xem thêm [`NEXTJS_NOTES.md`](./NEXTJS_NOTES.md) cho các lưu ý quan trọng về
 Next.js 16 (breaking changes) cần tuân thủ xuyên suốt dự án.
+
+PDF giới thiệu dự án và các văn bản pháp luật tham khảo được tạo bằng
+`npm run generate:legal-pdf` (cài Chromium lần đầu bằng
+`npx playwright install chromium`). Đây là bản tóm tắt có liên kết tra cứu
+nguồn chính thức, trình bày theo khổ A4 và tham khảo thể thức tại Nghị định
+30/2020/NĐ-CP; tài liệu không thay thế toàn văn luật hoặc tư vấn pháp lý.
+
+PDF hướng dẫn sử dụng website được tạo bằng `npm run generate:user-guide-pdf`.
+Tài liệu bao quát luồng thành viên, công cụ Hóa học và khu quản trị; link
+được đặt ở footer website. Cả hai PDF đều là file tĩnh trong `public/`.
 
 ## Giấy phép
 

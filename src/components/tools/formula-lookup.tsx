@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { ExternalLink, Search } from "lucide-react";
 import Link from "next/link";
 import {
   COMPOUNDS,
@@ -28,70 +29,121 @@ export function FormulaLookup() {
     const base = query.trim() ? searchCompounds(query) : COMPOUNDS;
     return category === "ALL"
       ? base
-      : base.filter((c) => c.category === category);
+      : base.filter((compound) => compound.category === category);
   }, [query, category]);
+
+  const googleSearchUrl = query.trim()
+    ? `https://www.google.com/search?q=${encodeURIComponent(`${query.trim()} công thức hóa học`)}`
+    : null;
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên, tên thường gọi hoặc công thức..."
-          className="max-w-sm"
-        />
-        <div className="flex flex-wrap gap-1.5">
+      <div className="border-line bg-paper-raised shadow-card rounded-2xl border p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[220px] flex-1">
+            <label htmlFor="formula-lookup-search" className="sr-only">
+              Tìm công thức hóa học
+            </label>
+            <Search
+              aria-hidden="true"
+              className="text-ink-soft absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+            />
+            <Input
+              id="formula-lookup-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Tên, tên thường gọi hoặc công thức..."
+              className="pl-10"
+            />
+          </div>
+          {googleSearchUrl && (
+            <a
+              href={googleSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-line text-ink hover:border-flame hover:text-flame focus-visible:ring-flame inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <ExternalLink aria-hidden="true" className="h-4 w-4" />
+              Tìm trên Google
+            </a>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
           <CategoryChip
             active={category === "ALL"}
             onClick={() => setCategory("ALL")}
           >
             Tất cả
           </CategoryChip>
-          {(Object.keys(CATEGORY_LABELS) as CompoundCategory[]).map((c) => (
+          {(Object.keys(CATEGORY_LABELS) as CompoundCategory[]).map((value) => (
             <CategoryChip
-              key={c}
-              active={category === c}
-              onClick={() => setCategory(c)}
+              key={value}
+              active={category === value}
+              onClick={() => setCategory(value)}
             >
-              {CATEGORY_LABELS[c]}
+              {CATEGORY_LABELS[value]}
             </CategoryChip>
           ))}
         </div>
       </div>
 
-      <p className="text-ink-soft mt-3 text-xs">{results.length} kết quả</p>
+      <div className="text-ink-soft mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p>{results.length} kết quả trong thư viện nội bộ</p>
+        <p>
+          Không tìm thấy chất cần tra cứu? Dùng Google để mở kết quả bên ngoài.
+        </p>
+      </div>
 
       {results.length === 0 ? (
-        <p className="border-line text-ink-soft mt-4 rounded-[var(--radius-tile)] border border-dashed px-4 py-8 text-center text-sm">
-          Không tìm thấy hợp chất phù hợp.
-        </p>
+        <div className="border-line bg-paper-raised mt-3 rounded-2xl border border-dashed px-4 py-8 text-center">
+          <p className="text-ink font-medium">
+            Chưa có kết quả trong thư viện nội bộ.
+          </p>
+          <p className="text-ink-soft mt-1 text-sm">
+            {googleSearchUrl
+              ? "Mở tìm kiếm Google để xem thêm nguồn và hợp chất liên quan."
+              : "Thử đổi nhóm chất hoặc nhập tên/công thức khác."}
+          </p>
+          {googleSearchUrl && (
+            <a
+              href={googleSearchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-flame mt-3 inline-flex items-center gap-1.5 text-sm font-medium hover:underline"
+            >
+              <ExternalLink aria-hidden="true" className="h-4 w-4" />
+              Tra cứu “{query.trim()}” trên Google
+            </a>
+          )}
+        </div>
       ) : (
-        <ul className="divide-line border-line mt-3 divide-y rounded-[var(--radius-tile)] border">
-          {results.map((c) => (
+        <ul className="divide-line border-line mt-3 divide-y rounded-2xl border">
+          {results.map((compound) => (
             <li
-              key={c.formula}
+              key={compound.formula}
               className="flex flex-wrap items-center gap-3 px-4 py-3"
             >
               <span className="text-ink w-28 shrink-0 font-mono text-sm font-semibold">
-                {c.formula}
+                {compound.formula}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-ink text-sm">{c.name}</p>
-                {c.commonName && (
-                  <p className="text-ink-soft text-xs">{c.commonName}</p>
+                <p className="text-ink text-sm">{compound.name}</p>
+                {compound.commonName && (
+                  <p className="text-ink-soft text-xs">{compound.commonName}</p>
                 )}
               </div>
               <span
                 className={cn(
-                  "shrink-0 rounded-[var(--radius-tile)] border px-2 py-0.5 font-mono text-[10px]",
-                  CATEGORY_STYLES[c.category],
+                  "shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10px]",
+                  CATEGORY_STYLES[compound.category],
                 )}
               >
-                {CATEGORY_LABELS[c.category]}
+                {CATEGORY_LABELS[compound.category]}
               </span>
               <Link
-                href={`/tools/molar-mass?formula=${encodeURIComponent(c.formula)}`}
-                className="text-flame shrink-0 text-xs hover:underline"
+                href={`/tools/molar-mass?formula=${encodeURIComponent(compound.formula)}`}
+                className="text-flame shrink-0 text-xs font-medium hover:underline"
               >
                 Tính M
               </Link>
@@ -117,7 +169,7 @@ function CategoryChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-[var(--radius-tile)] border px-2.5 py-1 text-xs transition-colors",
+        "rounded-full border px-2.5 py-1 text-xs transition-colors",
         active
           ? "border-flame bg-flame text-on-flame"
           : "border-line text-ink-soft hover:border-flame hover:text-flame",

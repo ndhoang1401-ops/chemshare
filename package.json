@@ -9,13 +9,19 @@
     "vercel-build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
+    "test:unit": "tsx --test tests/support-ticket-token.test.ts tests/chemistry-tools.test.ts",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "backup:db": "node scripts/backup-postgres.mjs",
+    "health:check": "node scripts/check-health.mjs",
+    "generate:legal-pdf": "node scripts/generate-project-legal-pdf.mjs",
+    "generate:user-guide-pdf": "node scripts/generate-user-guide-pdf.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1085.0",
@@ -43,6 +49,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.1",

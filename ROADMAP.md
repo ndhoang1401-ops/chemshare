@@ -55,7 +55,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
       — phản hồi giống nhau dù email có tồn tại hay không (chống dò email)
 - [x] Hash mật khẩu bằng Argon2id (`@node-rs/argon2`)
 - [x] `src/proxy.ts` (đúng quy ước Next.js 16, không phải `middleware.ts`)
-      bảo vệ `/profile`, `/upload`, `/my-documents`, `/notifications`
+      bảo vệ `/profile`, `/upload`, `/my-documents`, `/notifications`,
+      `/messages`
       (yêu cầu đăng nhập) và `/admin/**` (yêu cầu Moderator/Admin)
 - [x] `lib/email.ts` — gửi qua SMTP (nodemailer); nếu chưa cấu hình SMTP,
       tự động in nội dung email ra console (tiện test local không cần
@@ -407,3 +408,140 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       nhập/đăng ký, trường nhập liệu và trạng thái focus.
 - [x] Đổi nút theme thành thao tác trực tiếp giữa sáng/tối, thêm nhãn trợ
       năng và kiểm tra bố cục trên màn hình nhỏ.
+
+## ✅ Giai đoạn 16 — Hồ sơ công khai & nhắn tin trực tiếp (hoàn tất)
+
+- [x] Trang hồ sơ thành viên công khai chỉ hiển thị tên, ảnh, giới thiệu và
+      tài liệu đã duyệt; email và tài liệu riêng không bị lộ.
+- [x] Liên kết tên người đăng trên trang chi tiết tài liệu tới hồ sơ thành viên.
+- [x] Chat riêng 1–1 mở từ hồ sơ, lưu tin nhắn vào PostgreSQL và tự cập nhật
+      mỗi 5 giây; giới hạn 50 tin gần nhất trong khung chat.
+- [x] API chỉ cho người tham gia đọc/gửi; chặn tự nhắn, tài khoản bị khóa,
+      nội dung rỗng/quá dài và giới hạn tốc độ gửi/tạo hội thoại.
+- [x] Thêm và áp dụng migration Prisma cho hội thoại/tin nhắn; xác nhận
+      `prisma migrate status` báo database up to date.
+- [x] Thêm và áp dụng migration trạng thái đã đọc; xác nhận database schema
+      up to date.
+- [x] Hộp thư `/messages` liệt kê các cuộc trò chuyện, tin nhắn mới nhất và
+      nút mở lại chat cho từng thành viên.
+- [x] Theo dõi trạng thái đã đọc riêng cho từng người tham gia; đếm tin chưa
+      đọc, cập nhật khi mở chat và hiển thị huy hiệu ở điều hướng công khai
+      lẫn dashboard.
+- [x] Bảo vệ trang hộp thư bằng đăng nhập; API chỉ trả thông tin công khai
+      của người trò chuyện và chỉ cho thành viên hội thoại truy cập nội dung.
+
+## ✅ Giai đoạn 17 — Hộp thư nội bộ (hoàn tất)
+
+- [x] Tạo mailbox riêng cho tài khoản mới với mật khẩu tách biệt; hỗ trợ
+      thành viên cũ thiết lập mật khẩu sau khi đăng nhập website.
+- [x] Dùng session mailbox độc lập, token ngẫu nhiên chỉ lưu dạng hash và
+      cookie HttpOnly; yêu cầu tài khoản đã xác thực email, đang hoạt động.
+- [x] Tạo inbox có danh sách thư, nội dung, liên kết hành động và trạng thái
+      đã đọc; API chỉ truy cập dữ liệu thuộc mailbox của session.
+- [x] Đưa liên kết đặt lại mật khẩu vào mailbox nội bộ khi tài khoản đủ điều
+      kiện; giữ nguyên xác thực email ban đầu và fallback SMTP cho tài khoản
+      chưa có mailbox.
+- [x] Thêm yêu cầu liên hệ quản trị viên khi mất quyền truy cập, có giới hạn
+      tốc độ và thông báo đến các quản trị viên đang hoạt động.
+- [x] Thêm các trang `/mail`, `/mail/login`, `/mail/setup`,
+      `/mail/contact-admin` và điều hướng; chỉ trang thiết lập cần phiên
+      đăng nhập website.
+- [x] Prisma validate/generate, ESLint, TypeScript và production build đều
+      thành công.
+- [x] Áp migration hộp thư; xác nhận `prisma migrate status` báo database
+      schema up to date.
+
+## 🟡 Giai đoạn 18 — Trung tâm hỗ trợ tài khoản (code hoàn tất)
+
+- [x] Lưu yêu cầu, trạng thái và phản hồi trong database; thông báo cho
+      Admin trong cùng transaction với việc tạo ticket.
+- [x] Cấp liên kết theo dõi ký HMAC, hết hạn sau 30 ngày; không lưu token
+      thô và không lộ email tài khoản/contact trên trang công khai.
+- [x] Trang trạng thái/replies công khai và trang quản trị Admin-only để
+      lọc, đổi trạng thái, phản hồi qua SMTP và ghi nhật ký hoạt động.
+- [x] Hiển thị rõ liên kết theo dõi nếu SMTP chưa được cấu hình hoặc gửi
+      thất bại; không ghi link token vào log fallback email.
+- [x] `prisma validate`, `prisma generate`, TypeScript và ESLint đều qua.
+- [x] Unit test chữ ký token, hạn dùng, token giả mạo/quá dài và escaping
+      nội dung email đều qua.
+- [ ] Migration support cần được áp vào môi trường triển khai; Vercel sẽ
+      chạy migration mới qua `vercel-build` ở lần deploy tiếp theo. Chưa áp
+      vào database thật trong lượt phát triển này.
+
+## 🟡 Giai đoạn 19 — Kiểm thử E2E tự động
+
+- [x] Playwright config từ chối database ngoài localhost, yêu cầu tên DB
+      có `e2e`/`test`, ép storage về local và không tái sử dụng server có sẵn.
+- [x] Fixture riêng theo run tạo/dọn tài khoản test; không reset/truncate
+      database và lưu metadata fixture trong thư mục temp hệ điều hành.
+- [x] Bao phủ mailbox password-reset, chat, xem trước/tải PDF, phân quyền
+      Admin và luồng yêu cầu hỗ trợ/phản hồi.
+- [ ] Chưa chạy E2E với PostgreSQL cục bộ và Chromium trong môi trường này;
+      hướng dẫn thiết lập nằm trong `README.md`.
+
+## 🟡 Giai đoạn 20 — Sao lưu và giám sát vận hành
+
+- [x] Health endpoint báo readiness database với response no-store, không
+      trả chi tiết lỗi nội bộ ra client.
+- [x] Thêm script health check có timeout và exit code phù hợp để dùng với
+      Task Scheduler/cron.
+- [x] Thêm script `pg_dump` custom archive dùng `DIRECT_URL`, lưu mặc định
+      ngoài repository, không tự xóa backup và xóa file dở nếu dump thất bại.
+- [ ] Chưa chạy backup/restore thật vì môi trường hiện không có `pg_dump`;
+      cần cài PostgreSQL command-line tools và diễn tập restore trên database
+      rỗng riêng.
+
+## ✅ Giai đoạn 21 — Giới thiệu dự án và tham khảo pháp lý (hoàn tất)
+
+- [x] Tạo PDF tiếng Việt giới thiệu nền tảng Nguyên Tố, cách hoạt động,
+      dữ liệu người dùng và các lưu ý vận hành.
+- [x] Tóm tắt các văn bản liên quan đến dữ liệu cá nhân, quyền tác giả,
+      cung cấp thông tin trên Internet và giao dịch điện tử; kèm liên kết
+      tra cứu tại cổng văn bản chính thức.
+- [x] Ghi rõ phạm vi tham khảo, không phải toàn văn luật hay tư vấn/chứng
+      nhận tuân thủ pháp lý.
+- [x] Trình bày PDF với quốc hiệu, tiêu ngữ, Times New Roman và thông số
+      trang tham khảo Nghị định 30/2020/NĐ-CP; nêu rõ đây không phải văn bản
+      do cơ quan nhà nước ban hành.
+- [x] Đặt liên kết mở PDF ở dòng cuối footer trang công khai và hướng dẫn
+      cập nhật PDF trong `README.md`.
+
+## ✅ Giai đoạn 22 — Nâng cấp giao diện tiện ích Hóa học (hoàn tất)
+
+- [x] Làm mới bảng tuần hoàn với chiều sâu 3D, tìm kiếm rõ ràng hơn và thẻ
+      chi tiết nguyên tố; giữ nguyên dữ liệu 118 nguyên tố.
+- [x] Thêm tìm kiếm hợp chất, chọn nhiều chất và so sánh khối lượng mol;
+      giữ nguyên ô nhập công thức tự do và liên kết điền sẵn `?formula=`.
+- [x] Thêm trình dựng phương trình có tìm chất, dấu cộng, mũi tên và nút
+      thêm vào từng vế; tiếp tục dùng thuật toán cân bằng phân số BigInt.
+- [x] Làm mới bộ chuyển đổi nồng độ với ví dụ điền nhanh, hướng dẫn nhập liệu
+      và thẻ kết quả; giữ nguyên công thức tính hiện có.
+- [x] Tra cứu công thức không phân biệt dấu tiếng Việt; thêm liên kết mở tìm
+      kiếm Google ở tab mới khi cần nguồn ngoài, không thu thập/nhúng kết quả.
+- [x] Unit test, ESLint, TypeScript, production build và các thao tác chính
+      trên trình duyệt đều đã xác nhận thành công.
+
+## ✅ Giai đoạn 23 — Mô hình nguyên tử 3D tương tác (hoàn tất)
+
+- [x] Bổ sung mô hình nguyên tử vào phần chi tiết của nguyên tố được chọn:
+      hạt nhân phát sáng và đám mây electron chia màu theo lớp, dựa trên
+      dữ liệu electron hiện có của 118 nguyên tố.
+- [x] Dùng canvas 2D chiếu phối cảnh để tạo chiều sâu, không thêm thư viện
+      3D nặng; hỗ trợ rê/kéo chuột và phím mũi tên để đổi góc nhìn.
+- [x] Giới hạn mật độ điểm ảnh, theo dõi kích thước/viewport và tôn trọng
+      cài đặt giảm chuyển động; có mô tả truy cập và thông báo fallback.
+- [x] Ghi rõ đây là minh họa theo lớp electron, không mô phỏng quỹ đạo cố
+      định hay phân bố xác suất lượng tử chính xác.
+- [x] Unit tests, ESLint, TypeScript, production build và kiểm tra trình
+      duyệt với nguyên tố nhẹ/nhiều lớp, rê/kéo/phím mũi tên đều đạt.
+
+## ✅ Giai đoạn 24 — Tài liệu hướng dẫn sử dụng website (hoàn tất)
+
+- [x] Tạo PDF tiếng Việt 17 trang hướng dẫn từ điều hướng, tài khoản, tìm/
+      tải/đăng tài liệu đến hồ sơ, chat, thông báo và hộp thư nội bộ.
+- [x] Giải thích cả năm tiện ích Hóa học, quyền Moderator/Admin, quy trình
+      kiểm duyệt, yêu cầu hỗ trợ, an toàn tài khoản và xử lý lỗi thường gặp.
+- [x] Thêm script `npm run generate:user-guide-pdf` để tái tạo PDF trong
+      `public/`; thêm liên kết mở tài liệu ở footer, giữ nguyên PDF pháp lý.
+- [x] Production build, unit tests, ESLint, Prettier; xác nhận file PDF hợp
+      lệ 17 trang, URL trả `application/pdf` và link footer hiển thị.

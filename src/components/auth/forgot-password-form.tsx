@@ -45,7 +45,12 @@ export function ForgotPasswordForm() {
         <h1 className="font-display text-2xl font-semibold">Đã gửi liên kết</h1>
         <p className="text-ink-soft mt-3 text-sm leading-relaxed">
           Nếu <strong className="text-ink">{email}</strong> tồn tại trong hệ
-          thống, chúng tôi đã gửi một liên kết đặt lại mật khẩu tới email đó.
+          thống, liên kết sẽ được gửi tới hộp thư nội bộ hoặc địa chỉ khôi phục
+          đã đăng ký.{" "}
+          <Link href="/mail/login" className="text-flame hover:underline">
+            Mở hộp thư nội bộ
+          </Link>
+          . Nếu bạn quên cả mật khẩu hộp thư, hãy liên hệ quản trị viên.
         </p>
         <Link
           href="/login"

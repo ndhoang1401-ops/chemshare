@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Atom, Search } from "lucide-react";
 import { ELEMENTS, type ChemicalElement } from "@/lib/chemistry/elements";
+import { AtomModel } from "@/components/tools/atom-model";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +28,7 @@ function colorFor(category: string): string {
 export function PeriodicTable() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ChemicalElement | null>(null);
+  const [hoveredNumber, setHoveredNumber] = useState<number | null>(null);
 
   const matchedNumbers = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -42,19 +45,47 @@ export function PeriodicTable() {
   }, [query]);
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên, ký hiệu hoặc số hiệu nguyên tử..."
-          className="max-w-xs"
-        />
-        <div className="text-ink-soft flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+    <div className="space-y-5">
+      <div className="border-line bg-paper-raised shadow-card rounded-2xl border p-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="min-w-[220px] flex-1">
+            <label htmlFor="element-search" className="sr-only">
+              Tìm nguyên tố
+            </label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="text-ink-soft absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+              />
+              <Input
+                id="element-search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tìm tên, ký hiệu hoặc số hiệu nguyên tử..."
+                className="pl-10"
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="bg-flame/10 text-flame flex h-10 w-10 items-center justify-center rounded-xl">
+              <Atom aria-hidden="true" className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-ink text-sm font-semibold">
+                Khám phá bảng tuần hoàn
+              </p>
+              <p className="text-ink-soft text-xs">
+                118 nguyên tố · 10 nhóm phân loại
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-ink-soft mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[11px]">
           {Object.entries(CATEGORY_COLORS).map(([label, color]) => (
-            <span key={label} className="flex items-center gap-1">
+            <span key={label} className="flex items-center gap-1.5">
               <span
-                className="h-2.5 w-2.5 rounded-sm"
+                className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
                 style={{ backgroundColor: color }}
               />
               {label}
@@ -63,13 +94,14 @@ export function PeriodicTable() {
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-2">
+      <div className="border-line bg-paper-raised shadow-card overflow-x-auto rounded-2xl border p-3 pb-2 sm:p-5">
         <div
-          className="grid gap-1"
+          className="grid gap-1.5"
           style={{
             gridTemplateColumns: "repeat(18, minmax(2.75rem, 1fr))",
             gridTemplateRows: "repeat(10, minmax(2.75rem, auto))",
             minWidth: "56rem",
+            perspective: "1100px",
           }}
         >
           {ELEMENTS.map((element) => {
@@ -77,29 +109,47 @@ export function PeriodicTable() {
               matchedNumbers !== null && !matchedNumbers.has(element.number);
             const highlighted =
               matchedNumbers !== null && matchedNumbers.has(element.number);
+            const color = colorFor(element.category);
+
             return (
               <button
                 key={element.number}
                 type="button"
                 onClick={() => setSelected(element)}
+                onMouseEnter={() => setHoveredNumber(element.number)}
+                onMouseLeave={() => setHoveredNumber(null)}
+                onFocus={() => setHoveredNumber(element.number)}
+                onBlur={() => setHoveredNumber(null)}
+                aria-label={`${element.nameVi}, ${element.name}, số hiệu ${element.number}`}
+                aria-pressed={selected?.number === element.number}
                 style={{
                   gridColumn: element.xpos,
                   gridRow: element.ypos,
-                  backgroundColor: colorFor(element.category),
+                  background: `linear-gradient(145deg, color-mix(in srgb, ${color} 78%, white), ${color})`,
+                  color: "#142337",
+                  opacity: dimmed ? 0.25 : 1,
+                  transform:
+                    hoveredNumber === element.number
+                      ? "translateY(-4px) rotateX(8deg) translateZ(8px)"
+                      : "translateZ(0)",
+                  boxShadow:
+                    selected?.number === element.number
+                      ? "0 0 0 2px var(--color-paper-raised), 0 0 0 4px var(--color-flame), 0 8px 16px rgba(0,0,0,.2)"
+                      : "inset 0 1px 0 rgba(255,255,255,.45), 0 4px 0 rgba(0,0,0,.2), 0 7px 10px rgba(0,0,0,.12)",
+                  transition:
+                    "transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease",
+                  transformStyle: "preserve-3d",
                 }}
                 className={cn(
-                  "flex flex-col items-center justify-center rounded-[3px] p-0.5 text-white transition-opacity",
-                  dimmed && "opacity-20",
-                  highlighted && "ring-ink ring-2 ring-offset-1",
-                  selected?.number === element.number &&
-                    "ring-ink ring-2 ring-offset-1",
+                  "focus-visible:ring-flame flex min-h-11 flex-col items-center justify-center rounded-lg border border-white/30 p-0.5 focus-visible:ring-2 focus-visible:ring-offset-2",
+                  highlighted && "ring-2 ring-white ring-offset-1",
                 )}
                 title={`${element.nameVi} (${element.name})`}
               >
-                <span className="font-mono text-[8px] leading-none opacity-80">
+                <span className="font-mono text-[9px] leading-none opacity-75">
                   {element.number}
                 </span>
-                <span className="font-display text-xs leading-none font-bold sm:text-sm">
+                <span className="font-display text-sm leading-none font-bold">
                   {element.symbol}
                 </span>
               </button>
@@ -123,17 +173,29 @@ function ElementDetail({
   onClose: () => void;
 }) {
   return (
-    <div className="border-line bg-paper-raised mt-6 rounded-[var(--radius-tile)] border p-5">
-      <div className="flex items-start justify-between gap-4">
+    <div className="border-line bg-paper-raised shadow-card relative mt-5 overflow-hidden rounded-2xl border p-5">
+      <div
+        aria-hidden="true"
+        className="bg-flame/5 pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full blur-2xl"
+      />
+      <div className="relative flex items-start justify-between gap-4">
         <div className="flex items-center gap-4">
           <div
-            className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-[var(--radius-tile)] text-white"
-            style={{ backgroundColor: colorFor(element.category) }}
+            className="relative flex h-20 w-20 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/30 shadow-lg"
+            style={{
+              background: `linear-gradient(145deg, color-mix(in srgb, ${colorFor(element.category)} 78%, white), ${colorFor(element.category)})`,
+              color: "#142337",
+            }}
           >
+            <Atom
+              aria-hidden="true"
+              className="absolute h-14 w-14 opacity-20"
+              strokeWidth={1.2}
+            />
             <span className="font-mono text-[10px] leading-none opacity-80">
               {element.number}
             </span>
-            <span className="font-display text-xl leading-none font-bold">
+            <span className="font-display relative text-2xl leading-none font-bold">
               {element.symbol}
             </span>
           </div>
@@ -150,27 +212,32 @@ function ElementDetail({
         <button
           type="button"
           onClick={onClose}
-          className="text-ink-soft hover:text-flame text-sm"
+          className="text-ink-soft hover:text-flame focus-visible:ring-flame rounded-lg px-2 py-1 text-sm focus-visible:ring-2 focus-visible:outline-none"
         >
           Đóng
         </button>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-        <Field label="Khối lượng nguyên tử" value={`${element.atomicMass} u`} />
-        <Field label="Số proton / electron" value={String(element.number)} />
-        <Field label="Chu kỳ" value={String(element.period)} />
-        <Field label="Nhóm" value={String(element.group)} />
-        <Field label="Trạng thái" value={element.phase ?? "—"} />
-        <Field label="Phân lớp" value={element.block} />
-        <Field label="Lớp electron" value={element.shells.join(", ")} />
-        <Field
-          label="Cấu hình electron"
-          value={element.electronConfiguration}
-          className="col-span-2 sm:col-span-3"
-          mono
-        />
-      </dl>
+      <div className="relative mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
+        <AtomModel element={element} />
+        <dl className="grid grid-cols-2 content-start gap-x-5 gap-y-4 text-sm">
+          <Field
+            label="Khối lượng nguyên tử"
+            value={`${element.atomicMass} u`}
+          />
+          <Field label="Số proton / electron" value={String(element.number)} />
+          <Field label="Chu kỳ" value={String(element.period)} />
+          <Field label="Nhóm" value={String(element.group)} />
+          <Field label="Trạng thái" value={element.phase ?? "—"} />
+          <Field label="Phân lớp" value={element.block} />
+          <Field
+            label="Cấu hình electron"
+            value={element.electronConfiguration}
+            className="col-span-2"
+            mono
+          />
+        </dl>
+      </div>
     </div>
   );
 }
