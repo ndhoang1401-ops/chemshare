@@ -54,6 +54,9 @@ const pool =
   new Pool({
     connectionString: stripSslModeParam(connectionString),
     ssl: isLocalDb ? undefined : { rejectUnauthorized: false },
+    max: isLocalDb ? 10 : 5,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
   });
 
 const adapter = new PrismaPg(pool);

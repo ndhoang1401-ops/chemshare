@@ -8,7 +8,7 @@ export const Input = forwardRef<
   <input
     ref={ref}
     className={cn(
-      "border-line bg-paper-raised text-ink placeholder:text-ink-soft/70 focus:border-flame focus:ring-flame/20 h-10 w-full rounded-[var(--radius-tile)] border px-3 text-sm transition-colors focus:ring-2 focus:outline-none",
+      "border-line bg-paper-raised text-ink placeholder:text-ink-soft/70 focus:border-flame focus:ring-flame/20 h-11 w-full rounded-xl border px-3.5 text-sm shadow-sm transition focus:ring-2 focus:outline-none",
       className,
     )}
     {...props}

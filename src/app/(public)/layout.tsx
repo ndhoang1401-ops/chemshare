@@ -22,19 +22,19 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-line bg-paper/90 sticky top-0 z-10 border-b backdrop-blur-sm">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
+      <header className="border-line/80 bg-paper/85 sticky top-0 z-20 border-b backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-6">
             <Link href="/" className="flex shrink-0 items-center gap-2">
               <Logo size="sm" />
             </Link>
 
-            <nav className="hidden items-center gap-5 md:flex">
+            <nav className="hidden items-center gap-1 md:flex">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-ink-soft hover:text-flame text-sm whitespace-nowrap transition-colors"
+                  className="text-ink-soft hover:bg-paper-raised hover:text-flame rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -73,28 +73,34 @@ export default async function PublicLayout({
               <LogoutButton />
             </div>
           ) : (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <ThemeToggle />
               <Link
                 href="/login"
-                className={buttonVariants({ variant: "ghost", size: "sm" })}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "px-2.5 sm:px-3",
+                )}
               >
                 Đăng nhập
               </Link>
-              <Link href="/register" className={buttonVariants({ size: "sm" })}>
+              <Link
+                href="/register"
+                className={cn(buttonVariants({ size: "sm" }), "px-2.5 sm:px-3")}
+              >
                 Đăng ký
               </Link>
             </div>
           )}
         </div>
 
-        <div className="border-line border-t px-6 py-2 md:hidden">
-          <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="border-line border-t px-4 py-1 sm:px-6 md:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-1">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-ink-soft hover:text-flame text-sm whitespace-nowrap"
+                className="text-ink-soft hover:bg-paper-raised hover:text-flame rounded-lg px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors"
               >
                 {link.label}
               </Link>
@@ -102,7 +108,7 @@ export default async function PublicLayout({
             {session?.user && (
               <Link
                 href="/upload"
-                className="text-ink-soft hover:text-flame text-sm whitespace-nowrap sm:hidden"
+                className="text-flame hover:bg-flame/10 rounded-lg px-2.5 py-2 text-xs font-semibold whitespace-nowrap sm:hidden"
               >
                 Đăng tải
               </Link>
@@ -113,22 +119,22 @@ export default async function PublicLayout({
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-line bg-paper-raised border-t">
-        <div className="mx-auto max-w-5xl px-6 py-8">
-          <div className="grid gap-8 sm:grid-cols-3">
+      <footer className="border-line bg-paper-raised/80 border-t">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <Logo size="sm" />
-              <p className="text-ink-soft mt-3 text-xs leading-relaxed">
+              <p className="text-ink-soft mt-4 max-w-xs text-sm leading-relaxed">
                 Nền tảng chia sẻ tài liệu Hóa học cho học sinh, sinh viên, giáo
                 viên và người tự học. Mọi tài liệu đều qua kiểm duyệt trước khi
                 công khai.
               </p>
             </div>
             <div>
-              <p className="text-ink-soft font-mono text-xs tracking-wide uppercase">
+              <p className="text-ink font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
                 Khám phá
               </p>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="text-ink-soft mt-4 space-y-3 text-sm">
                 <li>
                   <Link
                     href="/search"
@@ -156,14 +162,14 @@ export default async function PublicLayout({
               </ul>
             </div>
             <div>
-              <p className="text-ink-soft font-mono text-xs tracking-wide uppercase">
+              <p className="text-ink font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
                 Tiện ích
               </p>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="text-ink-soft mt-4 space-y-3 text-sm">
                 <li>
                   <Link
                     href="/tools/periodic-table"
-                    className="text-ink-soft hover:text-flame"
+                    className="hover:text-flame transition-colors"
                   >
                     Bảng tuần hoàn
                   </Link>
@@ -171,7 +177,7 @@ export default async function PublicLayout({
                 <li>
                   <Link
                     href="/tools/molar-mass"
-                    className="text-ink-soft hover:text-flame"
+                    className="hover:text-flame transition-colors"
                   >
                     Tính khối lượng mol
                   </Link>
@@ -179,15 +185,30 @@ export default async function PublicLayout({
                 <li>
                   <Link
                     href="/tools/equation-balancer"
-                    className="text-ink-soft hover:text-flame"
+                    className="hover:text-flame transition-colors"
                   >
                     Cân bằng phương trình
                   </Link>
                 </li>
               </ul>
             </div>
+            <div>
+              <p className="text-ink font-mono text-[11px] font-semibold tracking-[0.14em] uppercase">
+                Chia sẻ tri thức
+              </p>
+              <p className="text-ink-soft mt-4 max-w-xs text-sm leading-relaxed">
+                Cùng xây dựng một thư viện kiến thức Hóa học hữu ích, đáng tin
+                cậy và dễ tiếp cận cho mọi người.
+              </p>
+              <Link
+                href="/upload"
+                className="text-flame mt-3 inline-flex items-center gap-1 text-sm font-semibold hover:underline"
+              >
+                Đóng góp tài liệu <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
-          <p className="border-line text-ink-soft mt-8 border-t pt-4 text-xs">
+          <p className="border-line text-ink-soft mt-10 border-t pt-5 text-xs">
             © {new Date().getFullYear()} {SITE_NAME}. Created by Nguyễn Doãn
             Hoàng.
           </p>

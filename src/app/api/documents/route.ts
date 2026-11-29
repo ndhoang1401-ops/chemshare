@@ -3,11 +3,12 @@ import { fileTypeFromBuffer } from "file-type";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { uploadFile } from "@/lib/storage";
+import { deleteFile, uploadFile } from "@/lib/storage";
 import { generateUniqueSlug } from "@/lib/slug";
 import { ACCEPTED_DOCUMENT_TYPES } from "@/lib/constants";
 import { parseKeywords, uploadDocumentSchema } from "@/lib/validators/document";
 import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { revalidateTag } from "next/cache";
 
 const MAX_SIZE_BYTES =
   (Number(process.env.UPLOAD_MAX_SIZE_MB) || 25) * 1024 * 1024;
@@ -155,8 +156,15 @@ export async function POST(request: Request) {
       select: { id: true, slug: true, title: true },
     });
 
+    revalidateTag("documents", "max");
+    revalidateTag("search", "max");
     return NextResponse.json({ ok: true, document }, { status: 201 });
   } catch (error) {
+    // Nếu file đã upload lên storage nhưng tạo record DB thất bại (vd. mất
+    // kết nối DB), xoá file mồ côi đó để không tồn dư vô hạn trên R2/dĩa.
+    await deleteFile(storageKey).catch((cleanupError) => {
+      console.error("[api/documents] dọn file mồ côi thất bại", cleanupError);
+    });
     console.error("[api/documents]", error);
     return NextResponse.json({ error: "internal_error" }, { status: 500 });
   }

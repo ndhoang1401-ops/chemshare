@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-log";
 import { categorySchema } from "@/lib/validators/admin";
 import { USER_ROLES } from "@/lib/constants";
+import { revalidateTag } from "next/cache";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -35,6 +36,8 @@ export async function POST(request: Request) {
       metadata: { name: category.name },
     });
 
+    revalidateTag("categories", "max");
+    revalidateTag("documents", "max");
     return NextResponse.json({ ok: true, category }, { status: 201 });
   } catch (error) {
     if (

@@ -1,58 +1,57 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * ─────────────────────────────────────────────────────────────
  * Design tokens — "Nguyên Tố"
- * Hướng thiết kế: học thuật, tối giản, lấy cảm hứng từ sổ tay
- * phòng thí nghiệm và bảng tuần hoàn nguyên tố. KHÔNG dùng nền
- * kem + accent cam đất, KHÔNG nền gần đen + neon, KHÔNG layout
- * báo in hairline mặc định — xem NEXTJS_NOTES.md để biết lý do.
+ * Giao diện học thuật hiện đại: nền xanh khói, bề mặt sạch, teal
+ * nhận diện và xanh cobalt cho liên kết/thông tin.
  * ─────────────────────────────────────────────────────────────
  */
 :root {
   /* Nền & chữ — sắc lạnh, ngả xanh lá đậm như bảng đen phòng thí nghiệm */
-  --color-paper: #f2f5f3;
+  --color-paper: #f3f7fa;
   --color-paper-raised: #ffffff;
-  --color-ink: #16211e;
-  --color-ink-soft: #4a5854;
-  --color-line: #d7ddda;
+  --color-ink: #142337;
+  --color-ink-soft: #586a7e;
+  --color-line: #dce5ed;
 
-  /* Accent — lấy cảm hứng từ thử nghiệm ngọn lửa & thuốc thử hóa học */
-  --color-flame: #1d7a6e; /* teal đồng — accent chính, CTA, liên kết đang chọn */
-  --color-flame-strong: #14544c;
-  --color-cobalt: #2f5fa8; /* xanh coban — liên kết, thông tin */
-  --color-amber: #c97a2b; /* cam natri — trạng thái "chờ duyệt" */
-  --color-alert: #b23a48; /* đỏ quỳ tím — lỗi, từ chối */
-  --color-success: #2f7d4f; /* xanh lá — đã duyệt */
+  --color-flame: #087f8c;
+  --color-flame-strong: #06636e;
+  --color-cobalt: #315fa8;
+  --color-amber: #b96c1d;
+  --color-alert: #b43e53;
+  --color-success: #258052;
   /* Màu chữ đặt TRÊN nền flame (logo, nút, badge...) — tách riêng khỏi
      paper-raised vì 2 khái niệm khác nhau: paper-raised là màu bề mặt
      card (đảo cực ở dark mode để tạo độ nổi), còn on-flame luôn cần đủ
      tương phản với chính màu flame ở TỪNG mode (flame sáng hơn ở dark
      mode nên on-flame phải tối hơn, không thể suy ra từ paper-raised). */
-  --color-on-flame: #f5faf8;
+  --color-on-flame: #f7fcfc;
 
   --font-display: "Source Serif 4", ui-serif, Georgia, serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-tile: 0.25rem;
+  --radius-tile: 0.875rem;
+  --shadow-card: 0 12px 32px -20px rgb(20 35 55 / 24%);
 }
 
 .dark {
-  --color-paper: #101916;
-  --color-paper-raised: #182420;
-  --color-ink: #e7ede9;
-  --color-ink-soft: #a9b6b0;
-  --color-line: #2a3733;
+  --color-paper: #0c1520;
+  --color-paper-raised: #142232;
+  --color-ink: #e9f0f7;
+  --color-ink-soft: #a5b5c6;
+  --color-line: #2b3d50;
 
-  --color-flame: #3fb3a4;
-  --color-flame-strong: #6fd0c3;
-  --color-cobalt: #7fa4e0;
-  --color-amber: #e0a055;
-  --color-alert: #e17681;
-  --color-success: #5cbd85;
-  /* flame sáng hơn nhiều ở dark mode -> chữ trên nó phải TỐI để đủ tương phản */
-  --color-on-flame: #0a1210;
+  --color-flame: #50c2b6;
+  --color-flame-strong: #78d6cb;
+  --color-cobalt: #8db4ee;
+  --color-amber: #e5ad68;
+  --color-alert: #ef8798;
+  --color-success: #67cd94;
+  --color-on-flame: #071714;
+  --shadow-card: 0 16px 40px -24px rgb(0 0 0 / 65%);
 }
 
 @theme inline {
@@ -68,6 +67,7 @@
   --color-amber: var(--color-amber);
   --color-alert: var(--color-alert);
   --color-success: var(--color-success);
+  --shadow-card: var(--shadow-card);
 
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -89,14 +89,27 @@ html.dark {
 }
 
 body {
-  background: var(--color-paper);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(8 127 140 / 5%), transparent 32rem),
+    var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
+  line-height: 1.55;
 }
 
 ::selection {
   background: var(--color-flame);
-  color: var(--color-paper-raised);
+  color: var(--color-on-flame);
+}
+
+:focus-visible {
+  outline-color: var(--color-flame);
+}
+
+.dark body {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(80 194 182 / 8%), transparent 34rem),
+    var(--color-paper);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -23,6 +23,22 @@ import type { NextConfig } from "next";
 // Giai đoạn riêng, không lồng vào đây.
 const isDev = process.env.NODE_ENV === "development";
 
+function getStorageFrameOrigins(): string[] {
+  const origins = new Set<string>();
+  for (const value of [
+    process.env.STORAGE_ENDPOINT,
+    process.env.STORAGE_PUBLIC_URL,
+  ]) {
+    if (!value) continue;
+    try {
+      origins.add(new URL(value).origin);
+    } catch {}
+  }
+  return [...origins];
+}
+
+const storageFrameOrigins = getStorageFrameOrigins();
+
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
@@ -30,6 +46,7 @@ const cspHeader = `
   img-src 'self' https:;
   font-src 'self';
   connect-src 'self'${isDev ? " ws:" : ""};
+  frame-src 'self'${storageFrameOrigins.map((origin) => ` ${origin}`).join("")};
   object-src 'none';
   base-uri 'self';
   form-action 'self';

@@ -1,53 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Monitor } from "lucide-react";
+import { SunMoon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const OPTIONS = [
-  { value: "light", label: "Sáng", icon: Sun },
-  { value: "dark", label: "Tối", icon: Moon },
-  { value: "system", label: "Theo hệ thống", icon: Monitor },
-] as const;
-
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-
-  // Tránh hiển thị sai theme lúc hydrate (server luôn không biết theme
-  // client đã lưu trong localStorage) — chỉ render sau khi mount xong.
-  // Đây là pattern chuẩn chính next-themes khuyến nghị: effect này đồng
-  // bộ với hệ thống ngoài (biết đã chạy trên client hay chưa), không
-  // phải cascading render thông thường mà rule set-state-in-effect nhắm
-  // tới.
-  const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- xem giải thích phía trên
-  useEffect(() => setMounted(true), []);
-
-  const current = OPTIONS.find((o) => o.value === theme) ?? OPTIONS[2];
-  const CurrentIcon = current.icon;
-
-  if (!mounted) {
-    return <div className="h-8 w-8" aria-hidden />;
-  }
-
-  function cycleTheme() {
-    const currentIndex = OPTIONS.findIndex((o) => o.value === theme);
-    const next = OPTIONS[(currentIndex + 1) % OPTIONS.length] ?? OPTIONS[0];
-    setTheme(next.value);
-  }
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <button
       type="button"
-      onClick={cycleTheme}
-      title={`Giao diện: ${current.label} (bấm để đổi)`}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      title="Chuyển đổi giao diện sáng/tối"
+      aria-label="Chuyển đổi giao diện sáng/tối"
       className={cn(
-        "border-line text-ink-soft hover:border-flame hover:text-flame flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] border transition-colors",
+        "border-line bg-paper-raised text-ink-soft hover:border-flame hover:text-flame hover:bg-flame/5 focus-visible:ring-flame/40 group flex size-10 items-center justify-center rounded-xl border shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:outline-none",
       )}
     >
-      <CurrentIcon className="h-4 w-4" />
-      <span className="sr-only">Đổi giao diện sáng/tối</span>
+      <SunMoon className="size-[18px] transition-transform duration-300 group-hover:rotate-12" />
     </button>
   );
 }

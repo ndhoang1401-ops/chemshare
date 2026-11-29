@@ -94,9 +94,14 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div className="mb-6 text-center">
-        <h1 className="font-display text-2xl font-semibold">Đăng ký</h1>
+        <p className="text-flame mb-2 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase">
+          Bắt đầu hành trình
+        </p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">
+          Tạo tài khoản
+        </h1>
         <p className="text-ink-soft mt-1 text-sm">
           Đã có tài khoản?{" "}
           <Link href="/login" className="text-flame hover:underline">

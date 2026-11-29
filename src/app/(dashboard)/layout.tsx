@@ -29,8 +29,8 @@ export default async function DashboardLayout({
 
   return (
     <div className="bg-paper min-h-screen">
-      <header className="border-line bg-paper/90 sticky top-0 z-10 border-b backdrop-blur-sm">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-3">
+      <header className="border-line/80 bg-paper/85 sticky top-0 z-20 border-b backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/">
             <Logo size="sm" />
           </Link>
@@ -52,7 +52,7 @@ export default async function DashboardLayout({
         </div>
 
         <div className="border-line border-t">
-          <nav className="mx-auto flex max-w-3xl items-center gap-1 overflow-x-auto px-4 py-1.5">
+          <nav className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto px-3 py-2 sm:px-6">
             <NavLink
               href="/profile"
               label="Hồ sơ"
@@ -81,7 +81,9 @@ export default async function DashboardLayout({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-10">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        {children}
+      </main>
     </div>
   );
 }

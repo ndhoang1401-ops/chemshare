@@ -6,6 +6,7 @@ import type { Grade } from "@prisma/client";
 import { SearchForm } from "@/components/documents/search-form";
 import { DocumentCard } from "@/components/documents/document-card";
 import { cn } from "@/lib/utils";
+import { unstable_cache } from "next/cache";
 
 export const metadata: Metadata = {
   title: "Tìm kiếm tài liệu",
@@ -28,6 +29,16 @@ const VALID_GRADES = new Set([
   "GRADE_12",
 ]);
 
+const getCachedCategories = unstable_cache(
+  async () =>
+    prisma.category.findMany({
+      orderBy: { name: "asc" },
+      select: { slug: true, name: true },
+    }),
+  ["search-categories"],
+  { revalidate: 300, tags: ["categories"] },
+);
+
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
@@ -35,10 +46,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     ? (params.grade as Grade)
     : undefined;
 
-  const categories = await prisma.category.findMany({
-    orderBy: { name: "asc" },
-    select: { slug: true, name: true },
-  });
+  const categories = await getCachedCategories();
 
   const { documents, total, pageCount } = await searchDocuments({
     q: params.q,
@@ -57,7 +65,18 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mb-7">
+        <p className="text-flame font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
+          Thư viện cộng đồng
+        </p>
+        <h1 className="font-display text-ink mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Tìm tài liệu Hóa học
+        </h1>
+        <p className="text-ink-soft mt-2 max-w-2xl text-sm sm:text-base">
+          Lọc theo chủ đề, lớp học hoặc tìm nhanh theo từ khóa và tác giả.
+        </p>
+      </div>
       <SearchForm
         categories={categories}
         defaultQuery={params.q}
@@ -65,9 +84,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         defaultGrade={params.grade}
       />
 
-      <p className="text-ink-soft mt-6 mb-4 text-sm">
-        {total === 0 ? "Không tìm thấy tài liệu nào." : `${total} kết quả`}
-      </p>
+      <div className="mt-7 mb-4 flex items-center justify-between">
+        <p className="text-ink-soft text-sm">
+          {total === 0 ? "Không tìm thấy tài liệu nào." : `${total} kết quả`}
+        </p>
+      </div>
 
       {documents.length === 0 ? (
         <p className="border-line text-ink-soft rounded-[var(--radius-tile)] border border-dashed px-4 py-10 text-center text-sm">
@@ -83,20 +104,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
           {pageCount > 1 && (
             <nav className="mt-8 flex items-center justify-center gap-2">
-              {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
-                <Link
-                  key={p}
-                  href={pageHref(p)}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] border text-sm",
-                    p === page
-                      ? "border-flame bg-flame text-on-flame"
-                      : "border-line text-ink-soft hover:border-flame hover:text-flame",
-                  )}
-                >
-                  {p}
-                </Link>
-              ))}
+              {Array.from({ length: pageCount }, (_, i) => i + 1)
+                .filter(
+                  (p) => p === 1 || p === pageCount || Math.abs(p - page) <= 2,
+                )
+                .map((p) => (
+                  <Link
+                    key={p}
+                    href={pageHref(p)}
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-[var(--radius-tile)] border text-sm",
+                      p === page
+                        ? "border-flame bg-flame text-on-flame"
+                        : "border-line text-ink-soft hover:border-flame hover:text-flame",
+                    )}
+                  >
+                    {p}
+                  </Link>
+                ))}
             </nav>
           )}
         </>

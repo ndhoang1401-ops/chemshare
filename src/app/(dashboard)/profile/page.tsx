@@ -72,7 +72,7 @@ export default async function ProfilePage() {
         </h2>
         {user.documents.length === 0 ? (
           <p className="border-line text-ink-soft rounded-[var(--radius-tile)] border border-dashed px-4 py-8 text-center text-sm">
-            Bạn chưa đăng tài liệu nào. Tính năng đăng tải sẽ có ở Giai đoạn 4.
+            Bạn chưa đăng tài liệu nào. Hãy đăng tài liệu đầu tiên của bạn.
           </p>
         ) : (
           <ul className="divide-line border-line divide-y rounded-[var(--radius-tile)] border">

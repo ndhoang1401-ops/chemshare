@@ -61,7 +61,12 @@ export async function POST(
       }),
     ]);
 
-    const url = await getDownloadUrl(document.fileUrl);
+    const url = await getDownloadUrl(
+      document.fileUrl,
+      300,
+      "attachment",
+      document.fileName,
+    );
 
     return NextResponse.json({ ok: true, url, fileName: document.fileName });
   } catch (error) {

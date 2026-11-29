@@ -36,14 +36,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
       không gộp cứng vào 14 danh mục — khớp yêu cầu "Tìm theo lớp" riêng ở
       Giai đoạn 6)
 - [x] `prisma/seed.ts`: seed 14 danh mục từ `lib/constants.ts`, 3 tài khoản
-      demo (mỗi vai trò), 2 tài liệu mẫu (1 approved, 1 pending)
+      demo (mỗi vai trò)
 - [x] `lib/prisma.ts` — Prisma Client singleton (an toàn với hot-reload dev)
-
-> ⚠️ Sandbox dùng để phát triển không có quyền truy cập
-> `binaries.prisma.sh` nên **chưa thể chạy** `prisma generate` /
-> `migrate dev` tại đây. Đã viết schema cẩn thận bằng tay; bạn cần chạy
-> các lệnh này ở máy mình (xem README mục "Bắt đầu"). Nếu gặp lỗi khi
-> chạy, gửi lại để mình sửa tiếp.
 
 > 🔧 **Cập nhật:** Prisma 7 đổi kiến trúc (bỏ `url` trong schema, bắt buộc
 > `prisma.config.ts` + driver adapter cho `PrismaClient`) — đã sửa toàn bộ
@@ -187,9 +181,6 @@ phần lõi của giai đoạn này đã được làm luôn:
 độ tải (rate limiting) thuộc Giai đoạn 12 — Bảo mật.
 
 ## ✅ Giai đoạn 9 — Trang quản trị (hoàn tất)
-
-> ⚠️ **Cần migration mới:** thêm field `isActive` vào `User` (khóa tài
-> khoản) — chạy `npx prisma migrate dev` sau khi cập nhật code.
 
 - [x] Phân quyền trong khu quản trị: **Moderator + Admin** xem được
       Dashboard/Hàng chờ phê duyệt/Tài liệu/Thống kê; **chỉ Admin** vào
@@ -388,3 +379,31 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       - Rate limiting đăng nhập sai nhiều lần — chấp nhận có thể không
         chính xác 100% trên Vercel serverless (nhiều instance chạy song
         song không chia sẻ bộ nhớ), xem NEXTJS_NOTES.md mục 17
+
+## ✅ Giai đoạn 14 — Tối ưu hiệu năng lõi (hoàn tất)
+
+- [x] Trang chủ dùng ISR 60 giây và cache dữ liệu theo tag
+      `documents`/`categories`; thống kê, danh mục và tài liệu nổi bật không
+      truy vấn lại database trên mỗi lượt hot request.
+- [x] Tìm kiếm cache kết quả 60 giây theo bộ tham số, cache danh mục
+      5 phút và giới hạn thanh phân trang thay vì render toàn bộ trang.
+- [x] Tối ưu PostgreSQL full-text: áp bộ lọc chuyên đề/lớp trong truy vấn
+      SQL trước khi phân trang, đếm tổng và lấy ID rank ở cấp database.
+- [x] Pool Prisma/pg đặt giới hạn kết nối và timeout phù hợp môi trường
+      local/Vercel.
+- [x] Thêm index composite cho trạng thái tài liệu, ngày tạo, lượt tải,
+      chuyên đề và lớp học.
+
+## ✅ Giai đoạn 15 — Làm mới giao diện toàn hệ thống (hoàn tất)
+
+- [x] Đồng bộ bảng màu sáng/tối theo nhận diện xanh khói, teal và cobalt;
+      sửa Tailwind `dark:` để luôn theo theme người dùng chọn thay vì
+      nhầm với thiết lập màu hệ điều hành.
+- [x] Thay logo raster nền đặc bằng logo vector nhẹ, tự thích ứng màu theme;
+      bỏ hai ảnh PNG cũ không còn được sử dụng.
+- [x] Làm mới trang chủ, chuyên mục, thẻ tài liệu, trang tìm kiếm và công
+      cụ Hóa học theo cùng hệ phân cấp chữ, khoảng cách, bo góc và đổ bóng.
+- [x] Đồng bộ header/footer, thanh điều hướng dashboard/quản trị, form đăng
+      nhập/đăng ký, trường nhập liệu và trạng thái focus.
+- [x] Đổi nút theme thành thao tác trực tiếp giữa sáng/tối, thêm nhãn trợ
+      năng và kiểm tra bố cục trên màn hình nhỏ.

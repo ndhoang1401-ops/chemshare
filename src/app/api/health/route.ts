@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 /**
- * Health check cho Docker/orchestrator (xem docker-compose.yml,
- * healthcheck của service "app") — không chỉ xác nhận app đang chạy
- * (điều đó thì port mở là đủ biết) mà còn xác nhận DB thật sự kết nối
+ * Health check cho Vercel, Docker hoặc orchestrator — không chỉ xác
+ * nhận app đang chạy (điều đó thì port mở là đủ biết) mà còn xác nhận DB thật sự kết nối
  * được, vì "app sống nhưng không nói chuyện được với DB" là kiểu lỗi hay
  * gặp nhất khi mới triển khai (sai DATABASE_URL, DB chưa sẵn sàng...).
  *

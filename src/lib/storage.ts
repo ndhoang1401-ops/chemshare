@@ -91,18 +91,43 @@ export async function uploadFile(
 export async function getDownloadUrl(
   key: string,
   expiresInSeconds = 300,
+  disposition: "inline" | "attachment" = "attachment",
+  fileName?: string,
 ): Promise<string> {
   if (storageMode === "cloud") {
     const command = new GetObjectCommand({
       Bucket: process.env.STORAGE_BUCKET!,
       Key: key,
+      ResponseContentDisposition: `${disposition}; filename="${sanitizeResponseFileName(fileName)}"`,
+      ResponseContentType: inferMimeType(fileName ?? key),
     });
     return getSignedUrl(getClient(), command, {
       expiresIn: expiresInSeconds,
     });
   }
 
-  return `/api/files/${key}`;
+  const query = disposition === "attachment" ? "?download=1" : "";
+  return `/api/files/${key}${query}`;
+}
+
+function inferMimeType(fileName: string): string | undefined {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(".pdf")) return "application/pdf";
+  if (lower.endsWith(".docx"))
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if (lower.endsWith(".pptx"))
+    return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  return undefined;
+}
+
+function sanitizeResponseFileName(fileName?: string): string {
+  if (!fileName) return "tai-lieu";
+  return (
+    fileName
+      .replace(/[\r\n"]/g, "")
+      .replace(/[^\u0020-\u007E\u00A0-\u024F]/g, "_")
+      .slice(0, 180) || "tai-lieu"
+  );
 }
 
 /** Đọc file trực tiếp từ ổ đĩa cục bộ — chỉ dùng bởi app/api/files/[...key], không dùng ở chế độ cloud. */

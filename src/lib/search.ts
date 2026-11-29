@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import type { Grade, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
+import type { Grade } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 
 export interface SearchOptions {
   q?: string;
@@ -9,9 +11,6 @@ export interface SearchOptions {
 }
 
 export const SEARCH_PAGE_SIZE = 12;
-/** Giới hạn số ứng viên khớp full-text trước khi lọc thêm — đủ dùng cho
- * quy mô tài liệu vừa/nhỏ; xem NEXTJS_NOTES.md nếu cần mở rộng. */
-const MAX_FTS_CANDIDATES = 300;
 
 const documentInclude = {
   category: { select: { name: true, slug: true } },
@@ -40,7 +39,7 @@ export interface SearchResult {
  * (category, uploader) + áp thêm bộ lọc chuyên đề/lớp — vừa an toàn kiểu
  * dữ liệu vừa tận dụng được ranking của Postgres.
  */
-export async function searchDocuments({
+async function executeSearchDocuments({
   q,
   categorySlug,
   grade,
@@ -59,46 +58,63 @@ export async function searchDocuments({
   const trimmedQuery = q?.trim();
 
   if (trimmedQuery) {
-    const ranked = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT id FROM documents
-      WHERE status = 'APPROVED'
-        AND (
-          setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
-          setweight(to_tsvector('simple', coalesce(array_to_string(keywords, ' '), '')), 'B') ||
-          setweight(to_tsvector('simple', coalesce(author, '')), 'B') ||
-          setweight(to_tsvector('simple', coalesce(description, '')), 'C')
-        ) @@ websearch_to_tsquery('simple', ${trimmedQuery})
-      ORDER BY ts_rank(
+    const start = (page - 1) * SEARCH_PAGE_SIZE;
+    const filters = Prisma.sql`
+      status = 'APPROVED'
+      ${category ? Prisma.sql`AND category_id = ${category.id}` : Prisma.empty}
+      ${grade ? Prisma.sql`AND grade = ${grade}` : Prisma.empty}
+      AND (
         setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
         setweight(to_tsvector('simple', coalesce(array_to_string(keywords, ' '), '')), 'B') ||
         setweight(to_tsvector('simple', coalesce(author, '')), 'B') ||
-        setweight(to_tsvector('simple', coalesce(description, '')), 'C'),
-        websearch_to_tsquery('simple', ${trimmedQuery})
-      ) DESC
-      LIMIT ${MAX_FTS_CANDIDATES}
+        setweight(to_tsvector('simple', coalesce(description, '')), 'C')
+      ) @@ websearch_to_tsquery('simple', ${trimmedQuery})
     `;
 
-    const rankedIds = ranked.map((r) => r.id);
-    if (rankedIds.length === 0) {
-      return { documents: [], total: 0, page, pageCount: 0 };
+    const [countResult, ranked] = await Promise.all([
+      prisma.$queryRaw<{ total: number }[]>(Prisma.sql`
+        SELECT COUNT(*)::int AS total
+        FROM documents
+        WHERE ${filters}
+      `),
+      prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+        SELECT id
+        FROM documents
+        WHERE ${filters}
+        ORDER BY ts_rank(
+          setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
+          setweight(to_tsvector('simple', coalesce(array_to_string(keywords, ' '), '')), 'B') ||
+          setweight(to_tsvector('simple', coalesce(author, '')), 'B') ||
+          setweight(to_tsvector('simple', coalesce(description, '')), 'C'),
+          websearch_to_tsquery('simple', ${trimmedQuery})
+        ) DESC, created_at DESC
+        LIMIT ${SEARCH_PAGE_SIZE}
+        OFFSET ${start}
+      `),
+    ]);
+
+    const total = countResult[0]?.total ?? 0;
+    if (ranked.length === 0) {
+      return {
+        documents: [],
+        total,
+        page,
+        pageCount: Math.ceil(total / SEARCH_PAGE_SIZE),
+      };
     }
 
+    const rankedIds = ranked.map((r) => r.id);
     const matched = await prisma.document.findMany({
-      where: { ...baseWhere, id: { in: rankedIds } },
+      where: { id: { in: rankedIds } },
       include: documentInclude,
     });
-
     const rankIndex = new Map(rankedIds.map((id, idx) => [id, idx]));
     matched.sort(
       (a, b) => (rankIndex.get(a.id) ?? 0) - (rankIndex.get(b.id) ?? 0),
     );
 
-    const total = matched.length;
-    const start = (page - 1) * SEARCH_PAGE_SIZE;
-    const documents = matched.slice(start, start + SEARCH_PAGE_SIZE);
-
     return {
-      documents,
+      documents: matched,
       total,
       page,
       pageCount: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)),
@@ -123,3 +139,9 @@ export async function searchDocuments({
     pageCount: Math.max(1, Math.ceil(total / SEARCH_PAGE_SIZE)),
   };
 }
+
+export const searchDocuments = unstable_cache(
+  executeSearchDocuments,
+  ["search-documents-v1"],
+  { revalidate: 60, tags: ["documents", "search"] },
+);

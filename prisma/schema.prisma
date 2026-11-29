@@ -152,6 +152,9 @@ model Document {
   @@index([uploaderId])
   @@index([grade])
   @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([status, downloadCount])
+  @@index([status, categoryId, grade])
   @@map("documents")
 }
 

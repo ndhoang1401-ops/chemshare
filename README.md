@@ -53,11 +53,11 @@ không cần cài gì), rồi dán connection string họ cung cấp vào
 `DATABASE_URL` trong `.env`.
 
 ```bash
-# 3. Sinh Prisma Client + tạo bảng trong database
+# 3. Sinh Prisma Client + áp migration database
 npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 
-# 4. Seed dữ liệu mẫu (danh mục Hóa học + 3 tài khoản demo + 2 tài liệu mẫu)
+# 4. Seed dữ liệu mẫu (danh mục Hóa học + 3 tài khoản demo)
 npx prisma db seed
 
 # 5. Chạy server phát triển

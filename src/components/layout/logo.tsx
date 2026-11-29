@@ -1,80 +1,87 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const HEIGHT_CLASSES = {
-  sm: "h-12",
-  md: "h-16",
-  lg: "h-18",
-} as const;
-
-// Kích thước pixel THẬT của từng file ảnh (khác tỉ lệ đôi chút giữa 2
-// bản: 447x132 ~ 3.39:1 và 850x272 ~ 3.13:1) — truyền đúng theo từng
-// bản để next/image + CSS "w-auto" tính đúng chiều rộng hiển thị, không
-// méo ảnh dù dùng chung 1 class chiều cao cho cả hai.
-const VARIANTS = {
-  light: { src: "/logo-light.png", width: 850, height: 272 },
-  dark: { src: "/logo-dark.png", width: 447, height: 132 },
+const SIZE_CLASSES = {
+  sm: {
+    mark: "size-9 rounded-xl",
+    icon: "size-6",
+    title: "text-base",
+    tagline: "text-[8px] max-[480px]:hidden",
+  },
+  md: {
+    mark: "size-11 rounded-[1rem]",
+    icon: "size-7",
+    title: "text-lg",
+    tagline: "text-[9px]",
+  },
+  lg: {
+    mark: "size-14 rounded-[1.15rem]",
+    icon: "size-9",
+    title: "text-2xl",
+    tagline: "text-[10px]",
+  },
 } as const;
 
 interface LogoProps {
-  size?: keyof typeof HEIGHT_CLASSES;
+  size?: keyof typeof SIZE_CLASSES;
   className?: string;
 }
 
-/**
- * Logo đầy đủ Nguyên Tố (icon + chữ "NGUYÊN TỐ" + tagline dựng sẵn trong
- * ảnh) — 2 file riêng cho sáng/tối, cả hai đều có NỀN ĐẶC khớp màu nền
- * trang ở theme tương ứng (không trong suốt): `public/logo-light.png`
- * (nền trắng) và `public/logo-dark.png` (nền navy đậm).
- *
- * Phải biết theme THẬT ĐÃ ÁP DỤNG (`resolvedTheme` — khác `theme`, vì
- * theme có thể đang là "system" và bản thân giá trị đó không nói lên
- * sáng hay tối cụ thể) nên bắt buộc Client Component, và phải đợi mount
- * xong mới render — server không thể biết theme đã lưu trong
- * localStorage của trình duyệt, nếu render ngay lúc SSR sẽ có lúc hiển
- * thị sai bản (sáng/tối) trong khoảnh khắc đầu rồi mới nhảy sang bản
- * đúng. Đây là pattern giống hệt `ThemeToggle` — xem giải thích chi tiết
- * ở component đó.
- */
 export function Logo({ size = "lg", className }: LogoProps) {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- xem giải thích trong ThemeToggle
-  useEffect(() => setMounted(true), []);
-
-  const heightClass = HEIGHT_CLASSES[size];
-
-  if (!mounted) {
-    // Chưa biết theme thật — giữ chỗ đúng tỉ lệ trung bình 2 bản để
-    // không giật layout khi ảnh thật hiện ra, nhưng không hiển thị ảnh
-    // nào (tránh flash sai bản sáng/tối).
-    return (
-      <div
-        className={cn(heightClass, "aspect-[3.2/1]", className)}
-        aria-hidden
-      />
-    );
-  }
-
-  const variant = resolvedTheme === "dark" ? VARIANTS.dark : VARIANTS.light;
+  const styles = SIZE_CLASSES[size];
 
   return (
-    <Image
-      key={variant.src}
-      src={variant.src}
-      alt="Nguyên Tố — Thư viện tài liệu Hóa học"
-      width={variant.width}
-      height={variant.height}
-      priority
-      className={cn(
-        heightClass,
-        "w-auto rounded-[var(--radius-tile)]",
-        className,
-      )}
-    />
+    <span className={cn("group inline-flex items-center gap-2.5", className)}>
+      <span
+        className={cn(
+          "bg-flame text-on-flame ring-line/70 shadow-flame/15 relative inline-flex shrink-0 items-center justify-center shadow-md ring-1 transition-transform duration-300 group-hover:scale-[1.03] group-hover:-rotate-3",
+          styles.mark,
+        )}
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          className={styles.icon}
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M24 3.75 40.5 13.3v19.1L24 42 7.5 32.4V13.3L24 3.75Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            opacity=".48"
+          />
+          <path
+            d="m15 17 9 5.2 9-5.2M24 22.2v10.2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="15" cy="17" r="3" fill="currentColor" />
+          <circle cx="33" cy="17" r="3" fill="currentColor" />
+          <circle cx="24" cy="22.2" r="3" fill="currentColor" />
+          <circle cx="24" cy="32.4" r="3" fill="currentColor" />
+        </svg>
+        <span className="bg-paper ring-flame absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2" />
+      </span>
+      <span className="flex min-w-0 flex-col leading-none">
+        <span
+          className={cn(
+            "font-display text-ink font-bold tracking-tight",
+            styles.title,
+          )}
+        >
+          Nguyên <span className="text-flame">Tố</span>
+        </span>
+        <span
+          className={cn(
+            "text-ink-soft mt-1.5 font-mono font-medium tracking-[0.12em] uppercase",
+            styles.tagline,
+          )}
+        >
+          Thư viện Hóa học
+        </span>
+      </span>
+    </span>
   );
 }

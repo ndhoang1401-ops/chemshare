@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { deleteFile } from "@/lib/storage";
 import { logActivity } from "@/lib/activity-log";
 import { USER_ROLES } from "@/lib/constants";
+import { revalidateTag } from "next/cache";
 
 export async function DELETE(
   request: Request,
@@ -40,6 +41,8 @@ export async function DELETE(
       metadata: { title: document.title },
     });
 
+    revalidateTag("documents", "max");
+    revalidateTag("search", "max");
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[api/admin/documents/delete]", error);

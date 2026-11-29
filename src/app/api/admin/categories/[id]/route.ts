@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-log";
 import { categorySchema } from "@/lib/validators/admin";
 import { USER_ROLES } from "@/lib/constants";
+import { revalidateTag } from "next/cache";
 
 export async function PATCH(
   request: Request,
@@ -34,6 +35,8 @@ export async function PATCH(
       where: { id },
       data: parsed.data,
     });
+    revalidateTag("categories", "max");
+    revalidateTag("documents", "max");
     return NextResponse.json({ ok: true, category });
   } catch (error) {
     console.error("[api/admin/categories/update]", error);
@@ -77,6 +80,8 @@ export async function DELETE(
       metadata: { name: category.name },
     });
 
+    revalidateTag("categories", "max");
+    revalidateTag("documents", "max");
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[api/admin/categories/delete]", error);

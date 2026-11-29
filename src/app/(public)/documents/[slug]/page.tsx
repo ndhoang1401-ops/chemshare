@@ -72,7 +72,9 @@ export default async function DocumentDetailPage({
     .catch(() => {});
 
   const isPdf = document.fileType === "application/pdf";
-  const previewUrl = isPdf ? await getDownloadUrl(document.fileUrl) : null;
+  const previewUrl = isPdf
+    ? await getDownloadUrl(document.fileUrl, 300, "inline", document.fileName)
+    : null;
 
   const related = await prisma.document.findMany({
     where: {
@@ -89,7 +91,7 @@ export default async function DocumentDetailPage({
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       {document.status !== "APPROVED" && (
         <div className="border-amber/30 bg-amber/5 text-amber mb-6 rounded-[var(--radius-tile)] border px-4 py-3 text-sm">
           Tài liệu này chưa được duyệt, chỉ bạn và kiểm duyệt viên xem được.{" "}
@@ -107,7 +109,7 @@ export default async function DocumentDetailPage({
         {document.grade && ` · ${GRADE_LABELS[document.grade]}`}
       </p>
 
-      <h1 className="font-display mt-2 text-2xl font-semibold text-balance sm:text-3xl">
+      <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {document.title}
       </h1>
 
@@ -155,7 +157,7 @@ export default async function DocumentDetailPage({
         </div>
       )}
 
-      <div className="border-line bg-paper-raised mt-6 flex flex-wrap items-center gap-4 rounded-[var(--radius-tile)] border p-4">
+      <div className="border-line bg-paper-raised mt-7 flex flex-wrap items-center gap-4 rounded-2xl border p-4 shadow-sm sm:p-5">
         <div className="text-ink-soft text-sm">
           <p className="text-ink">{document.fileName}</p>
           <p className="mt-0.5 font-mono text-xs">
@@ -173,13 +175,22 @@ export default async function DocumentDetailPage({
 
       {isPdf && previewUrl && (
         <div className="mt-6">
-          <h2 className="font-display mb-2 text-base font-semibold">
-            Xem trước
-          </h2>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="font-display text-base font-semibold">Xem trước</h2>
+            <Link
+              href={previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-flame text-sm hover:underline"
+            >
+              Mở PDF toàn màn hình
+            </Link>
+          </div>
           <iframe
             src={previewUrl}
             title={document.title}
-            className="border-line h-[600px] w-full rounded-[var(--radius-tile)] border"
+            loading="lazy"
+            className="border-line bg-paper h-[600px] w-full rounded-[var(--radius-tile)] border"
           />
         </div>
       )}

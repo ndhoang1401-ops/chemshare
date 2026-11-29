@@ -35,9 +35,9 @@ export function NavLink({
     <Link
       href={href}
       className={cn(
-        "flex shrink-0 items-center gap-1.5 rounded-[var(--radius-tile)] px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors",
+        "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
         isActive
-          ? "bg-flame/10 text-flame"
+          ? "bg-flame/10 text-flame shadow-flame/5 shadow-sm"
           : "text-ink-soft hover:bg-paper-raised hover:text-flame",
       )}
     >

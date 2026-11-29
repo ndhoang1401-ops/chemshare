@@ -52,7 +52,12 @@ export function DownloadButton({
         return;
       }
 
-      window.location.href = data.url;
+      const link = document.createElement("a");
+      link.href = data.url;
+      link.download = data.fileName || "tai-lieu";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       router.refresh();
     });
   }
