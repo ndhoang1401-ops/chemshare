@@ -372,7 +372,8 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       bucket...)
 - [x] Thêm Cloudflare Workers qua OpenNext: Wrangler config, scripts
       preview/deploy và build Next.js 16.5.1 với adapter hỗ trợ `proxy.ts`
-      (experimental)
+      (experimental); bật `nodejs_compat_populate_process_env` để Auth.js
+      đọc được `AUTH_SECRET` từ runtime binding
 - [x] Thay Argon2 native bằng WebAssembly để Worker có thể nạp module;
       unit test xác nhận hash mới và hash cũ đều verify được
 - [x] Đã chạy OpenNext build và Worker preview cục bộ; `GET /` trả HTTP 200

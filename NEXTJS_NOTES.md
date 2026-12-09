@@ -484,5 +484,6 @@ phải domain tự trỏ DNS vào server như hướng Docker.
   `@node-rs/argon2`.
 - `wrangler.jsonc` bật Node.js compatibility và trỏ tới output
   `.open-next/worker.js`. `DATABASE_URL` cần ở cả build và runtime;
-  `DIRECT_URL` cần nếu build chạy migration. R2 upload storage phải cấu
-  hình riêng như mô tả trong README.
+  `nodejs_compat_populate_process_env` giúp Next.js/Auth.js đọc runtime
+  bindings qua `process.env`; `DIRECT_URL` cần nếu build chạy migration.
+  R2 upload storage phải cấu hình riêng như mô tả trong README.

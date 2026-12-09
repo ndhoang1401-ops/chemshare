@@ -222,6 +222,8 @@ Repository đã có `wrangler.jsonc` và cấu hình OpenNext.
 4. Trong **Worker → Settings → Variables and Secrets**, khai báo runtime
    secrets/variables tương ứng (`DATABASE_URL`, `AUTH_SECRET`,
    `AUTH_URL`, `APP_URL`). Biến build và runtime được cấu hình riêng.
+   Wrangler bật `nodejs_compat_populate_process_env` để Next.js/Auth.js đọc
+   được các biến runtime qua `process.env`.
 5. Để áp migration trước khi deploy, đặt build command thành:
    `npm run db:deploy && npm run build:cloudflare`. Khi đó cần thêm
    `DIRECT_URL` vào build secrets. Có thể dùng `npm run deploy:cloudflare`
