@@ -1,0 +1,1 @@
+This folder contains the built output assets for the worker "chemshare" generated at 2026-12-09T10:13:14.505Z.
