@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * ─────────────────────────────────────────────────────────────
+ * Design tokens — "Nguyên Tố"
+ * Hệ thị giác tự chế (không theo mẫu): nền giấy ổn định, mực một
+ * màu, một màu nhấn (teal) dùng có chủ đích cho thao tác & liên kết.
+ * Chỉ một bán kính bo góc, bề mặt phân tách bằng đường kẻ, không
+ * dùng bóng đổ để trang trí.
+ * ─────────────────────────────────────────────────────────────
+ */
+:root {
+  --color-paper: #f5f5f7;
+  --color-paper-raised: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #6e6e73;
+  --color-line: #d2d2d7;
+
+  --color-flame: #0a7a75;
+  --color-flame-strong: #085f5b;
+  --color-cobalt: #315fa8;
+  --color-amber: #b96c1d;
+  --color-alert: #c53b47;
+  --color-success: #237a4e;
+  /* Màu chữ đặt TRÊN nền flame (nút, badge...) — tách riêng khỏi
+     paper-raised vì 2 khái niệm khác nhau: paper-raised là màu bề mặt
+     card, còn on-flame luôn cần đủ tương phản với chính màu flame ở
+     TỪNG mode (flame sáng hơn ở dark mode nên on-flame phải tối hơn). */
+  --color-on-flame: #ffffff;
+
+  --font-display: "Source Serif 4", ui-serif, Georgia, serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-tile: 0.625rem;
+}
+
+.dark {
+  --color-paper: #161617;
+  --color-paper-raised: #1f1f21;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #98989d;
+  --color-line: #3a3a3c;
+
+  --color-flame: #4fb5ae;
+  --color-flame-strong: #7fd0ca;
+  --color-cobalt: #8db4ee;
+  --color-amber: #e5ad68;
+  --color-alert: #ef8798;
+  --color-success: #67cd94;
+  --color-on-flame: #06201e;
+}
+
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-paper-raised: var(--color-paper-raised);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-line: var(--color-line);
+  --color-flame: var(--color-flame);
+  --color-flame-strong: var(--color-flame-strong);
+  --color-on-flame: var(--color-on-flame);
+  --color-cobalt: var(--color-cobalt);
+  --color-amber: var(--color-amber);
+  --color-alert: var(--color-alert);
+  --color-success: var(--color-success);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --radius-tile: var(--radius-tile);
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  /* Rơi về hệ thống khi IBM Plex chưa tải xong — giữ metric gần giống. */
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tiêu đề hiển thị: giãn chữ âm nhẹ đúng chuẩn HIG cho chữ lớn. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--color-flame);
+  color: var(--color-on-flame);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-flame);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
