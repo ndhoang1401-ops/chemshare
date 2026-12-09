@@ -9,16 +9,16 @@ người tự học. Tài liệu chỉ công khai sau khi được kiểm duyệ
 
 ## Công nghệ
 
-| Lớp          | Lựa chọn                                             |
-| ------------ | ----------------------------------------------------- |
-| Frontend     | Next.js 16 (App Router), TypeScript, Tailwind CSS v4  |
-| Backend      | Next.js Route Handlers (`app/api`)                     |
-| Database     | PostgreSQL                                              |
-| ORM          | Prisma                                                   |
-| Xác thực     | Auth.js (NextAuth)                                       |
-| Lưu trữ file | Cloudflare R2 / AWS S3                                   |
-| Tìm kiếm     | PostgreSQL Full Text Search                              |
-| Triển khai   | Docker + VPS hoặc Vercel                                 |
+| Lớp          | Lựa chọn                                            |
+| ------------ | --------------------------------------------------- |
+| Frontend     | Next.js 16 (App Router), TypeScript, Tailwind CSS v4 |
+| Backend      | Next.js Route Handlers (`app/api`)                  |
+| Database     | PostgreSQL                                          |
+| ORM          | Prisma                                              |
+| Xác thực     | Auth.js (NextAuth)                                  |
+| Lưu trữ file | Cloudflare R2 / AWS S3                              |
+| Tìm kiếm     | PostgreSQL Full Text Search                        |
+| Triển khai   | Vercel hoặc Cloudflare Workers (OpenNext)           |
 
 ## Bắt đầu (môi trường phát triển)
 
@@ -198,6 +198,52 @@ git push
 Vercel tự động deploy lại mỗi khi bạn `push` lên GitHub — không cần làm
 gì thêm.
 
+## Triển khai Cloudflare Workers (Next.js 16 + OpenNext)
+
+Dự án chạy Next.js động (database, Auth.js, Route Handlers), vì vậy cần
+deploy lên **Workers bằng OpenNext**, không phải Pages kiểu static export.
+Repository đã có `wrangler.jsonc` và cấu hình OpenNext.
+
+### Cấu hình Workers Builds
+
+1. Tạo Worker từ Git repository, sau đó vào **Settings → Build**.
+2. Đặt:
+   - **Build command:** `npm run build:cloudflare`
+   - **Deploy command:** `npx wrangler deploy`
+3. Trong **Settings → Build → Build variables and secrets**, thêm:
+   - `DATABASE_URL`: PostgreSQL connection string thật (Neon pooled URL
+     hoặc connection string của nhà cung cấp). `npm clean-install` chạy
+     `prisma generate` và cần biến này được cấp ngay ở bước build.
+   - `DIRECT_URL`: connection string direct nếu dùng lệnh migration phía
+     dưới.
+   - `AUTH_SECRET`: bí mật ngẫu nhiên; tạo bằng lệnh PowerShell dưới đây.
+   - `AUTH_URL` và `APP_URL`: URL Worker thật, ví dụ
+     `https://chemshare.<subdomain>.workers.dev`.
+4. Trong **Worker → Settings → Variables and Secrets**, khai báo runtime
+   secrets/variables tương ứng (`DATABASE_URL`, `AUTH_SECRET`,
+   `AUTH_URL`, `APP_URL`). Biến build và runtime được cấu hình riêng.
+5. Để áp migration trước khi deploy, đặt build command thành:
+   `npm run db:deploy && npm run build:cloudflare`. Khi đó cần thêm
+   `DIRECT_URL` vào build secrets. Có thể dùng `npm run deploy:cloudflare`
+   khi deploy từ máy đã đăng nhập Wrangler.
+6. Nếu bật upload tài liệu, thêm các biến R2 runtime như hướng dẫn ở trên:
+   `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`,
+   `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_PUBLIC_URL` và
+   `STORAGE_REGION=auto`. Không cấu hình R2 thì fallback lưu file cục bộ
+   không phù hợp với Worker.
+
+Tạo `AUTH_SECRET` trên Windows PowerShell:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+OpenNext yêu cầu Node.js compatibility; cấu hình này nằm trong
+[`wrangler.jsonc`](./wrangler.jsonc). Hỗ trợ `proxy.ts` của OpenNext còn
+được đánh dấu experimental. Đã kiểm tra build OpenNext và Worker preview
+cục bộ; vẫn cần redeploy trên tài khoản Cloudflare thật để kiểm tra secrets,
+kết nối PostgreSQL và R2 thực tế.
+
 ## Kiểm thử E2E (Playwright)
 
 Các bài kiểm thử tạo tài khoản, tin nhắn, tài liệu PDF và yêu cầu hỗ trợ
@@ -255,14 +301,17 @@ và xử lý yêu cầu hỗ trợ.
 
 ```bash
 npm run dev             # chạy dev server (Turbopack)
-npm run build           # build production
+npm run build           # build production Next.js (Vercel/Node)
+npm run build:cloudflare # build Worker qua OpenNext
+npm run preview:cloudflare # preview bằng môi trường Workers cục bộ
+npm run deploy:cloudflare  # migration + build + deploy qua Wrangler
 npm run start            # chạy bản build production
 npm run lint              # kiểm tra ESLint
 npm run format             # format code bằng Prettier
 npm run format:check        # kiểm tra format mà không sửa
 npm run db:generate          # sinh Prisma Client sau khi đổi schema
 npm run db:migrate            # tạo + áp dụng migration mới (dev)
-npm run db:deploy              # áp migration đã có, KHÔNG tạo mới (Vercel tự chạy qua script "vercel-build" mỗi lần deploy, không cần gọi tay)
+npm run db:deploy              # áp migration đã có, KHÔNG tạo mới (Vercel/Cloudflare có thể cấu hình chạy trước build)
 npm run db:seed                # chạy lại seed dữ liệu mẫu
 npm run db:studio                # mở Prisma Studio (xem/sửa dữ liệu qua UI)
 npm run test:unit                # unit test token hỗ trợ và escaping email

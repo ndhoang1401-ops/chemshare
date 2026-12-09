@@ -53,7 +53,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
 - [x] Đăng nhập (`/login`) — chặn nếu email chưa xác thực
 - [x] Quên mật khẩu (`/forgot-password`) → email → `/reset-password?token=`
       — phản hồi giống nhau dù email có tồn tại hay không (chống dò email)
-- [x] Hash mật khẩu bằng Argon2id (`@node-rs/argon2`)
+- [x] Hash mật khẩu bằng Argon2id (hiện dùng WASM qua `hash-wasm`; giữ
+      tương thích với hash PHC cũ của `@node-rs/argon2`)
 - [x] `src/proxy.ts` (đúng quy ước Next.js 16, không phải `middleware.ts`)
       bảo vệ `/profile`, `/upload`, `/my-documents`, `/notifications`,
       `/messages`
@@ -343,7 +344,7 @@ dark mode, tối ưu tốc độ) vẫn nằm ở Giai đoạn 11 như kế ho�
       - Devtools → Console khi chạy site có báo lỗi CSP nào không
         (`Refused to execute/connect...`)
 
-## ✅ Giai đoạn 13 — Đóng gói & triển khai (hoàn tất phần code — cần deploy Vercel thật để xác nhận)
+## ✅ Giai đoạn 13 — Đóng gói & triển khai (đã có cấu hình Vercel và Cloudflare; cần xác nhận production)
 
 **Đổi hướng giữa chừng:** bản đầu làm Docker + Caddy tự host (còn trong
 lịch sử git, commit "Giai Đoạn 13"), nhưng người dùng không có kinh
@@ -369,6 +370,14 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
 - [x] **`README.md`**: viết lại phần "Triển khai" theo Vercel + Neon + R2,
       từng bước cho người mới (tạo tài khoản, lấy connection string, tạo
       bucket...)
+- [x] Thêm Cloudflare Workers qua OpenNext: Wrangler config, scripts
+      preview/deploy và build Next.js 16.5.1 với adapter hỗ trợ `proxy.ts`
+      (experimental)
+- [x] Thay Argon2 native bằng WebAssembly để Worker có thể nạp module;
+      unit test xác nhận hash mới và hash cũ đều verify được
+- [x] Đã chạy OpenNext build và Worker preview cục bộ; `GET /` trả HTTP 200
+- [ ] **Chưa xác nhận deploy production Cloudflare** — cần kiểm tra secrets
+      build/runtime, kết nối PostgreSQL và R2 thật sau khi push cấu hình mới
 - [ ] **Chưa deploy thật lên Vercel để xác nhận** — cần người dùng tự làm
       theo README, đặc biệt kiểm tra:
       - Build trên Vercel thành công (xem tab "Deployments" → log build)
@@ -391,7 +400,7 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
 - [x] Tối ưu PostgreSQL full-text: áp bộ lọc chuyên đề/lớp trong truy vấn
       SQL trước khi phân trang, đếm tổng và lấy ID rank ở cấp database.
 - [x] Pool Prisma/pg đặt giới hạn kết nối và timeout phù hợp môi trường
-      local/Vercel.
+      local/Vercel/Workers.
 - [x] Thêm index composite cho trạng thái tài liệu, ngày tạo, lượt tải,
       chuyên đề và lớp học.
 

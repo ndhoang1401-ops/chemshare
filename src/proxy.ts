@@ -4,8 +4,8 @@
 //
 // QUAN TRỌNG: KHÔNG import "@/auth" (bản đầy đủ) ở đây, dù runtime của
 // proxy là nodejs. Next.js/Turbopack đóng gói proxy.ts thành một bundle
-// riêng biệt, và bundle đó không nhét được native addon (vd.
-// @node-rs/argon2 mà auth.ts dùng để hash mật khẩu) vào — gây lỗi build
+// riêng biệt; import auth.ts sẽ kéo theo Prisma/driver và các dependency
+// chỉ dành cho xử lý đăng nhập vào bundle này — gây lỗi build
 // "Export auth doesn't exist in target module". Xem NEXTJS_NOTES.md mục
 // 11 để biết chi tiết.
 //
@@ -65,8 +65,8 @@ function credentialsCallbackBlockedResponse(
 }
 
 // lib/csrf.ts và lib/rate-limit.ts chỉ dùng Web API chuẩn (Request/
-// Response/Map/setInterval) — không Prisma, không native addon — an toàn
-// để import vào proxy.ts (xem NEXTJS_NOTES.md mục 11).
+// Response/Map/setInterval) — không Prisma/driver — an toàn để import vào
+// proxy.ts (xem NEXTJS_NOTES.md mục 11).
 //
 // QUAN TRỌNG (đã đọc trực tiếp source next-auth để xác nhận, không đoán
 // mò — xem NEXTJS_NOTES.md mục 12): khi gọi `auth(callback)` kiểu này,

@@ -1,4 +1,4 @@
-import { hash, verify } from "@node-rs/argon2";
+import { argon2id, argon2Verify } from "hash-wasm";
 
 /**
  * Tham số Argon2id theo khuyến nghị OWASP cho ứng dụng web (2024):
@@ -6,13 +6,16 @@ import { hash, verify } from "@node-rs/argon2";
  * nhiều lượt đăng nhập đồng thời.
  */
 const ARGON2_OPTIONS = {
-  memoryCost: 19456,
-  timeCost: 2,
+  memorySize: 19456,
+  iterations: 2,
   parallelism: 1,
+  hashLength: 32,
+  outputType: "encoded",
 } as const;
 
 export async function hashPassword(plainPassword: string): Promise<string> {
-  return hash(plainPassword, ARGON2_OPTIONS);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return argon2id({ password: plainPassword, salt, ...ARGON2_OPTIONS });
 }
 
 export async function verifyPassword(
@@ -20,10 +23,12 @@ export async function verifyPassword(
   plainPassword: string,
 ): Promise<boolean> {
   try {
-    return await verify(hashedPassword, plainPassword, ARGON2_OPTIONS);
+    return await argon2Verify({
+      password: plainPassword,
+      hash: hashedPassword,
+    });
   } catch {
-    // Hash sai định dạng hoặc lỗi native binding — coi như không khớp
-    // thay vì để lỗi rò rỉ thông tin lên trên.
+    // Hash sai định dạng thì coi như không khớp.
     return false;
   }
 }
