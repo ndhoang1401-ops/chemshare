@@ -8,7 +8,9 @@ import { NavLink } from "@/components/layout/nav-link";
 import { MessagesNavLink } from "@/components/messages/messages-nav-link";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-
+import { LanguageToggle } from "@/components/layout/language-toggle";
+import { I18N } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 
 const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
 
@@ -18,6 +20,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
+  const locale = await getLocale();
+  const copy = I18N[locale];
 
   const unreadCount = session?.user
     ? await prisma.notification.count({
@@ -38,6 +42,7 @@ export default async function DashboardLayout({
 
           {session?.user && (
             <div className="flex min-w-0 shrink-0 items-center gap-3">
+              <LanguageToggle locale={locale} />
               <ThemeToggle />
               <Avatar
                 src={session.user.image}
@@ -54,17 +59,17 @@ export default async function DashboardLayout({
 
         <div className="border-line border-t">
           <nav className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto px-3 py-2 sm:px-6">
-            <NavLink href="/profile" label="Hồ sơ" />
-            <NavLink href="/upload" label="Đăng tải" />
+            <NavLink href="/profile" label={copy.profile} />
+            <NavLink href="/upload" label={copy.upload} />
             <MessagesNavLink />
-            <NavLink href="/mail" label="Hộp thư" />
+            <NavLink href="/mail" label={copy.mailbox} />
             <NavLink
               href="/notifications"
-              label="Thông báo"
+              label={copy.notifications}
               badge={unreadCount}
             />
             {isReviewer && (
-              <NavLink href="/admin" label="Kiểm duyệt" matchPrefix />
+              <NavLink href="/admin" label={copy.review} matchPrefix />
             )}
           </nav>
         </div>

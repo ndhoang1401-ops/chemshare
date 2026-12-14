@@ -12,6 +12,9 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
+  "vars": {
+    "RATE_LIMIT_TRUSTED_IP_HEADER": "cf-connecting-ip",
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",

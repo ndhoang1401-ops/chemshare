@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { FormBanner } from "@/components/ui/form-message";
+import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 
 const TOKEN_ERROR_MESSAGES: Record<string, string> = {
   not_found: "Liên kết không hợp lệ hoặc email đã được xác thực trước đó.",
-  expired: "Liên kết đã hết hạn. Vui lòng đăng ký lại hoặc liên hệ hỗ trợ.",
+  expired: "Liên kết đã hết hạn. Nhập email để yêu cầu liên kết mới.",
 };
 
 const REDIRECT_DELAY_MS = 2500;
@@ -111,6 +112,9 @@ export function VerifyEmailStatus() {
         Xác thực email
       </h1>
       <FormBanner variant="error">{message}</FormBanner>
+      <div className="mt-5 text-left">
+        <ResendVerificationForm />
+      </div>
       <Link
         href="/login"
         className="text-flame mt-6 inline-block text-sm hover:underline"

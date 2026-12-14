@@ -27,10 +27,7 @@ test("rejects altered, expired, malformed, and oversized tracking tokens", () =>
   );
   const lastCharacter = token[token.length - 1];
   const alteredToken = `${token.slice(0, -1)}${lastCharacter === "x" ? "y" : "x"}`;
-  const expiredToken = createSupportTicketToken(
-    ticketId,
-    new Date(Date.now() - 1_000),
-  );
+  const expiredToken = createSupportTicketToken(ticketId, new Date(0));
 
   assert.equal(parseSupportTicketToken(alteredToken), null);
   assert.equal(parseSupportTicketToken(expiredToken), null);

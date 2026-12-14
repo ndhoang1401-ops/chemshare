@@ -286,6 +286,12 @@ const html = `<!doctype html>
         tiện ích mà chưa đăng nhập. Tài khoản cần thiết cho các thao tác cá nhân
         như tải file, đăng nội dung, gửi tin nhắn và xem hộp thư riêng.
       </div>
+      <div class="callout">
+        <strong>Chuyển ngôn ngữ:</strong> bấm nút <strong>VI/EN</strong> trên
+        thanh điều hướng. Lựa chọn hỗ trợ Tiếng Việt và English, được lưu trên
+        thiết bị và áp dụng cho khung điều hướng chung. Nội dung do thành viên
+        đăng tải giữ nguyên ngôn ngữ gốc.
+      </div>
     </section>
 
     <section class="chapter" id="account">

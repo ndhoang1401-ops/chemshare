@@ -51,7 +51,9 @@ export function MailboxInbox({
       messages?: MailSummary[];
     };
     if (!response.ok || !data.messages) {
-      throw new Error(response.status === 401 ? "session_expired" : "load_failed");
+      throw new Error(
+        response.status === 401 ? "session_expired" : "load_failed",
+      );
     }
     return data.messages;
   }, []);
@@ -235,7 +237,7 @@ export function MailboxInbox({
               {selectedMessage.actionUrl && (
                 <a
                   href={selectedMessage.actionUrl}
-                  className="bg-flame text-on-flame mt-6 inline-flex min-h-11 items-center justify-center rounded-[var(--radius-tile)] px-5 text-sm font-semibold transition-colors hover:bg-flame-strong"
+                  className="bg-flame text-on-flame hover:bg-flame-strong mt-6 inline-flex min-h-11 items-center justify-center rounded-[var(--radius-tile)] px-5 text-sm font-semibold transition-colors"
                 >
                   Đặt lại mật khẩu
                 </a>
@@ -243,7 +245,9 @@ export function MailboxInbox({
             </article>
           ) : (
             <div className="text-ink-soft flex min-h-60 flex-col items-center justify-center text-center">
-              <p className="text-ink font-medium">Chọn một thư để xem nội dung</p>
+              <p className="text-ink font-medium">
+                Chọn một thư để xem nội dung
+              </p>
               <p className="mt-2 max-w-sm text-sm leading-relaxed">
                 Liên kết đặt lại mật khẩu chỉ được gửi vào hộp thư riêng và có
                 hiệu lực trong một giờ.

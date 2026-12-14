@@ -8,7 +8,7 @@ export const Textarea = forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "border-line bg-paper-raised text-ink placeholder:text-ink-soft/70 focus:border-flame w-full resize-y rounded-[var(--radius-tile)] border px-3.5 py-3 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-flame/25",
+      "border-line/70 bg-paper-raised/70 text-ink placeholder:text-ink-soft/70 focus:border-flame focus:ring-flame/25 w-full resize-y rounded-[1.1rem] border px-3.5 py-3 text-sm shadow-[0_6px_18px_rgb(31_41_55_/5%),inset_0_1px_0_rgb(255_255_255_/55%)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] focus:ring-2 focus:outline-none",
       className,
     )}
     {...props}

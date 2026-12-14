@@ -28,10 +28,9 @@ interface SendMailInput {
 }
 
 /**
- * Gửi email qua SMTP. Nếu chưa cấu hình biến môi trường EMAIL_SERVER_HOST
- * (vẫn là giá trị mẫu trong .env.example) hoặc việc gửi thất bại, nội
- * dung email được in ra console thay vì làm hỏng luồng đăng ký/đặt lại
- * mật khẩu — giúp phát triển/test local không cần SMTP thật.
+ * Gửi email qua SMTP và trả về kết quả để route quyết định trạng thái gửi.
+ * Nội dung có token chỉ được in ra console ở môi trường phát triển; không
+ * ghi liên kết xác thực/đặt lại mật khẩu vào log production.
  */
 export async function sendMail({
   to,
@@ -41,8 +40,10 @@ export async function sendMail({
   logFallbackContent = true,
 }: SendMailInput): Promise<boolean> {
   if (!transporter) {
-    if (logFallbackContent) {
+    if (logFallbackContent && process.env.NODE_ENV !== "production") {
       logToConsole(to, subject, text, "Chưa cấu hình SMTP (EMAIL_SERVER_HOST)");
+    } else {
+      console.error("[email] SMTP chưa được cấu hình; email không thể gửi đi.");
     }
     return false;
   }
@@ -58,7 +59,7 @@ export async function sendMail({
     return true;
   } catch (error) {
     console.error("[email] Gửi email thất bại:", error);
-    if (logFallbackContent) {
+    if (logFallbackContent && process.env.NODE_ENV !== "production") {
       logToConsole(to, subject, text, "Gửi SMTP thất bại, xem lỗi phía trên");
     }
     return false;

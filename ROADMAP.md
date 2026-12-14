@@ -49,7 +49,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
 ## ✅ Giai đoạn 2 — Xác thực (Auth) (hoàn tất)
 
 - [x] Auth.js v5 (`next-auth@beta`), Credentials provider, session JWT
-- [x] Đăng ký (`/register`) → gửi email xác thực → `/verify-email?token=`
+- [x] Đăng ký (`/register`) → gửi email xác thực tới email thật →
+      `/verify-email?token=`; hỗ trợ gửi lại khi đang chờ xác thực
 - [x] Đăng nhập (`/login`) — chặn nếu email chưa xác thực
 - [x] Quên mật khẩu (`/forgot-password`) → email → `/reset-password?token=`
       — phản hồi giống nhau dù email có tồn tại hay không (chống dò email)
@@ -59,9 +60,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
       bảo vệ `/profile`, `/upload`, `/my-documents`, `/notifications`,
       `/messages`
       (yêu cầu đăng nhập) và `/admin/**` (yêu cầu Moderator/Admin)
-- [x] `lib/email.ts` — gửi qua SMTP (nodemailer); nếu chưa cấu hình SMTP,
-      tự động in nội dung email ra console (tiện test local không cần
-      SMTP thật)
+- [x] `lib/email.ts` — gửi qua SMTP (nodemailer); chỉ in nội dung email ra
+      console ở local dev; production không ghi token vào log
 - [x] Trang chủ hiển thị trạng thái đăng nhập (tên, vai trò, nút đăng xuất)
       để kiểm tra nhanh toàn bộ luồng
 
@@ -300,10 +300,13 @@ dark mode, tối ưu tốc độ) vẫn nằm ở Giai đoạn 11 như kế ho�
       - Upload: 20 lần / giờ / user (`api/documents`)
       - Tải xuống (bổ sung — xem ghi chú "để dành cho Giai đoạn 12" ở
         Giai đoạn 8 phía trên): 60 lần / 10 phút / user
-      - ⚠️ Nhận diện người dùng theo IP qua header `x-forwarded-for`/
-        `x-real-ip`. Nếu triển khai (Giai đoạn 13) KHÔNG đặt Next.js sau
-        reverse proxy (Nginx/Caddy) set các header này, rate limit rơi
-        về áp dụng CHUNG cho mọi người thay vì theo từng người
+      - Nhận diện IP bằng header đơn do nền tảng/proxy đáng tin cậy ghi:
+        Vercel dùng `x-real-ip`, Cloudflare Workers dùng
+        `cf-connecting-ip`; không tin chuỗi `x-forwarded-for` do client có
+        thể tự gửi. Self-host cần khai báo
+        `RATE_LIMIT_TRUSTED_IP_HEADER` khi proxy ghi đè header tương ứng.
+      - ⚠️ Rate limit vẫn lưu trong bộ nhớ từng instance; khi scale ngang
+        hoặc chạy serverless nhiều instance, bộ đếm không được chia sẻ.
 - [x] **CSRF**: `lib/csrf.ts` so khớp header `Origin`/`Referer` với
       `Host`/`X-Forwarded-Host` của chính request, áp cho mọi method
       thay đổi state (POST/PUT/PATCH/DELETE) trên toàn bộ `/api/**` qua
@@ -446,6 +449,8 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       thành viên cũ thiết lập mật khẩu sau khi đăng nhập website.
 - [x] Dùng session mailbox độc lập, token ngẫu nhiên chỉ lưu dạng hash và
       cookie HttpOnly; yêu cầu tài khoản đã xác thực email, đang hoạt động.
+- [x] Làm rõ hộp thư nội bộ không nhận email xác thực; resend link đến email
+      thật và xử lý rõ tình trạng SMTP chưa gửi được.
 - [x] Tạo inbox có danh sách thư, nội dung, liên kết hành động và trạng thái
       đã đọc; API chỉ truy cập dữ liệu thuộc mailbox của session.
 - [x] Đưa liên kết đặt lại mật khẩu vào mailbox nội bộ khi tài khoản đủ điều
@@ -547,11 +552,70 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
 
 ## ✅ Giai đoạn 24 — Tài liệu hướng dẫn sử dụng website (hoàn tất)
 
-- [x] Tạo PDF tiếng Việt 17 trang hướng dẫn từ điều hướng, tài khoản, tìm/
+- [x] Tạo PDF tiếng Việt hướng dẫn từ điều hướng, tài khoản, tìm/
       tải/đăng tài liệu đến hồ sơ, chat, thông báo và hộp thư nội bộ.
 - [x] Giải thích cả năm tiện ích Hóa học, quyền Moderator/Admin, quy trình
       kiểm duyệt, yêu cầu hỗ trợ, an toàn tài khoản và xử lý lỗi thường gặp.
 - [x] Thêm script `npm run generate:user-guide-pdf` để tái tạo PDF trong
       `public/`; thêm liên kết mở tài liệu ở footer, giữ nguyên PDF pháp lý.
 - [x] Production build, unit tests, ESLint, Prettier; xác nhận file PDF hợp
-      lệ 17 trang, URL trả `application/pdf` và link footer hiển thị.
+      lệ 14 trang, URL trả `application/pdf` và link footer hiển thị.
+
+## 🟡 Giai đoạn 25 — Học tập và đóng góp cộng đồng (đang xác minh)
+
+- [x] Sổ cái `RewardEvent` ghi điểm theo nguồn duy nhất; thưởng tài liệu
+      được duyệt và tài liệu đạt mốc tải cộng đồng, không cộng lặp khi
+      request chạy đồng thời.
+- [x] Ghi nhận lượt tải cộng đồng đủ điều kiện bằng snapshot ở thời điểm
+      tải; loại chủ tài liệu, tài khoản kiểm duyệt/quản trị và tài liệu
+      chưa duyệt khỏi mốc thưởng.
+- [x] Huy hiệu được tính từ tài liệu đã duyệt, tài liệu phổ biến và tổng
+      điểm; hiển thị điểm, huy hiệu, lịch sử đóng góp và quiz gần đây trong
+      hồ sơ cá nhân, đồng thời chỉ công khai số liệu an toàn ở hồ sơ thành viên.
+- [x] Người đăng có thể biên tập quiz cho tài liệu; API chỉ trả đáp án đúng
+      sau khi nộp, xác thực lại lựa chọn theo số đáp án và ghi attempt cho
+      thành viên đăng nhập.
+- [x] Gợi ý phiên bản nền tảng dựa trên chuyên mục, lớp, từ khóa, lịch sử
+      tải và độ phổ biến; loại tài liệu hiện tại/tài liệu đã hiển thị ở mục
+      cùng chuyên mục trước khi áp giới hạn kết quả.
+- [x] Hồ sơ công khai và cá nhân xếp lại theo màn hình nhỏ; dữ liệu profile
+      không truy vấn thống kê nếu thành viên không tồn tại.
+- [x] Unit tests cho ngưỡng huy hiệu, chấm quiz và thứ tự gợi ý; Prisma
+      schema/client, ESLint, TypeScript và Prettier đều đã xác nhận.
+- [x] Cập nhật tài liệu dự án và README để trạng thái, lệnh kiểm thử và phạm
+      vi tính năng của giai đoạn 25 khớp mã nguồn hiện tại.
+- [ ] Chưa xác nhận trạng thái/áp migration trên database Neon: môi trường
+      hiện tại không kết nối được direct endpoint (Prisma P1001).
+- [ ] Chưa xác minh trực tiếp trang quiz/hồ sơ trong browser sau thay đổi:
+      server dev có sẵn giữ Prisma Client cũ; sandbox chặn ghi Wrangler log
+      khi khởi động server khác.
+
+## 🟡 Giai đoạn 26 — Đa ngôn ngữ Vietnamese/English (đang triển khai)
+
+- [x] Thêm cơ chế locale dùng cookie `locale`, hỗ trợ `vi` và `en`, có
+      chuyển đổi ngôn ngữ theo trình duyệt và lưu lựa chọn cho lượt truy cập sau.
+- [x] Cập nhật thẻ `<html lang>` theo locale; thêm nút chuyển VI/EN trong
+      layout công khai, dashboard, xác thực và khu quản trị.
+- [x] Dịch khung điều hướng chung và nhãn vai trò; nội dung do người dùng
+      đăng trong tài liệu, quiz, tin nhắn và hồ sơ giữ nguyên ngôn ngữ gốc.
+- [ ] Dịch đầy đủ từng trang/form/thông báo nghiệp vụ; luồng dịch hiện tại
+      được thiết kế theo dictionary cục bộ để tăng dần, không thay đổi URL.
+- [ ] Dịch các PDF hướng dẫn và kiểm tra hiệu ứng trên màn hình tiếng Anh.
+
+## 🧭 Lộ trình ứng dụng native — chưa bắt đầu
+
+Ứng dụng native là một giai đoạn tương lai; PWA/responsive web hiện tại
+không được xem là ứng dụng iOS/Android native. Giữ PostgreSQL và các quy
+luật nghiệp vụ ở backend hiện tại, không tạo bản sao dữ liệu trong app.
+
+- [ ] Khảo sát nhu cầu MVP, thiết bị mục tiêu, offline và push notification;
+      xác nhận phạm vi iOS/Android trước khi khởi tạo repo/app.
+- [ ] Đánh giá Expo + React Native/TypeScript; tái sử dụng API và kiểu dữ
+      liệu dùng chung, không truy cập Prisma/database trực tiếp từ app.
+- [ ] Thiết kế xác thực native riêng với access token ngắn hạn và refresh
+      token có xoay vòng; lưu bí mật bằng kho bảo mật của hệ điều hành,
+      không lưu cookie/session website trong storage thông thường.
+- [ ] Xây luồng MVP: đăng nhập/hồ sơ, tìm và tải tài liệu, quiz, chat và
+      thông báo; bổ sung deep link, push và đồng bộ offline theo ưu tiên.
+- [ ] Kiểm thử quyền riêng tư, accessibility, mạng yếu, bảo mật token,
+      E2E trên iOS/Android và phát hành thử trước khi lên store.

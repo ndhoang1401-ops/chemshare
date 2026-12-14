@@ -1,159 +1,77 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { auth } from "@/auth";
-import { ROLE_LABELS, SITE_NAME } from "@/lib/constants";
+import { SITE_NAME } from "@/lib/constants";
 import { Avatar } from "@/components/ui/avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { MessagesNavLink } from "@/components/messages/messages-nav-link";
+import { LanguageToggle } from "@/components/layout/language-toggle";
+
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Mail } from "lucide-react";
-
-const NAV_LINKS = [
-  { href: "/search", label: "Tìm tài liệu" },
-  { href: "/tools", label: "Tiện ích Hóa học" },
-];
+import { I18N, type Locale } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const locale = await getLocale();
+  const copy = I18N[locale];
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-line/80 bg-paper/85 sticky top-0 z-20 border-b backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-6">
+      <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-2 min-[400px]:gap-2 min-[400px]:px-3 sm:gap-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-5">
             <Link href="/" className="flex shrink-0 items-center gap-2">
-              <Logo size="sm" />
+              <Logo size="sm" compactOnMobile />
             </Link>
-
-            <nav className="hidden items-center gap-1 md:flex">
-              {NAV_LINKS.map((link) => (
+            <nav className="glass-panel hidden items-center gap-1 rounded-full p-1 md:flex">
+              {[
+                { href: "/", label: locale === "vi" ? "Trang chủ" : "Home" },
+                { href: "/search", label: copy.search },
+                { href: "/tools", label: copy.tools },
+                { href: "/mail", label: copy.mailbox },
+              ].map((item) => (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-ink-soft hover:text-ink rounded-[var(--radius-tile)] px-3 py-2 text-sm whitespace-nowrap transition-colors"
+                  key={item.href}
+                  href={item.href}
+                  className="text-ink-soft hover:bg-paper-raised hover:text-ink rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors"
                 >
-                  {link.label}
+                  {item.label}
                 </Link>
               ))}
-              <Link
-                href="/mail"
-                className="text-ink-soft hover:text-ink rounded-[var(--radius-tile)] px-3 py-2 text-sm whitespace-nowrap transition-colors"
-              >
-                Hộp thư
-              </Link>
-              {session?.user && <MessagesNavLink variant="public" />}
             </nav>
           </div>
-
-          {session?.user ? (
-            <div className="flex shrink-0 items-center gap-2">
-              <ThemeToggle />
-              <Link
-                href="/upload"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" }),
-                  "hidden sm:inline-flex",
-                )}
-              >
-                Đăng tài liệu
-              </Link>
-              <Link
-                href="/profile"
-                className="hidden min-w-0 items-center gap-2 text-sm hover:opacity-80 sm:flex"
-              >
-                <Avatar
-                  src={session.user.image}
-                  name={session.user.name ?? "?"}
-                  size="sm"
-                />
-                <span className="text-ink max-w-[10rem] truncate">
-                  {session.user.name}
-                </span>
-                <span className="text-ink-soft hidden whitespace-nowrap xl:inline">
-                  · {ROLE_LABELS[session.user.role]}
-                </span>
-              </Link>
-              <LogoutButton />
-            </div>
-          ) : (
-            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <ThemeToggle />
-              <Link
-                href="/login"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "hidden px-2.5 sm:inline-flex sm:px-3",
-                )}
-              >
-                Đăng nhập
-              </Link>
-              <Link
-                href="/register"
-                className={cn(
-                  buttonVariants({ size: "sm" }),
-                  "hidden px-2.5 sm:inline-flex sm:px-3",
-                )}
-              >
-                Đăng ký
-              </Link>
-            </div>
-          )}
-        </div>
-
-        <div className="border-line border-t px-4 py-1 sm:px-6 md:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-ink-soft hover:text-ink rounded-[var(--radius-tile)] px-2.5 py-2 text-xs whitespace-nowrap transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="glass-header-actions flex min-w-0 shrink-0 items-center justify-end gap-0.5 min-[400px]:gap-1 sm:gap-2">
             <Link
-              href="/mail"
-              className="text-ink-soft hover:text-ink rounded-[var(--radius-tile)] px-2.5 py-2 text-xs whitespace-nowrap transition-colors"
+              href="/search"
+              aria-label={copy.search}
+              className="glass-control hidden size-9 shrink-0 items-center justify-center rounded-full min-[400px]:inline-flex sm:size-10 md:hidden"
             >
-              <Mail className="mr-1 inline size-3.5" />
-              Hộp thư
+              <Search className="size-4" aria-hidden="true" />
             </Link>
-            {session?.user && <MessagesNavLink variant="public" />}
-            {session?.user && (
-              <Link
-                href="/upload"
-                className="text-flame hover:bg-flame/10 rounded-[var(--radius-tile)] px-2.5 py-2 text-xs font-medium whitespace-nowrap sm:hidden"
-              >
-                Đăng tải
-              </Link>
-            )}
-            {!session?.user && (
-              <>
-                <Link
-                  href="/login"
-                  className="text-ink-soft hover:text-ink rounded-[var(--radius-tile)] px-2.5 py-2 text-xs whitespace-nowrap"
-                >
-                  Đăng nhập
-                </Link>
-                <Link
-                  href="/register"
-                  className="text-flame hover:bg-flame/10 rounded-[var(--radius-tile)] px-2.5 py-2 text-xs font-medium whitespace-nowrap"
-                >
-                  Tạo tài khoản
-                </Link>
-              </>
-            )}
-          </nav>
+            <Suspense
+              fallback={
+                <>
+                  <LanguageToggle locale={locale} />
+                  <ThemeToggle />
+                </>
+              }
+            >
+              <AuthNavigation locale={locale} />
+            </Suspense>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pb-24 md:pb-0">{children}</main>
+      <MobileTabBar locale={locale} />
 
       <footer className="border-line border-t">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -167,9 +85,7 @@ export default async function PublicLayout({
               </p>
             </div>
             <div>
-              <p className="text-ink text-[13px] font-semibold">
-                Khám phá
-              </p>
+              <p className="text-ink text-[13px] font-semibold">Khám phá</p>
               <ul className="text-ink-soft mt-4 space-y-3 text-sm">
                 <li>
                   <Link
@@ -192,15 +108,13 @@ export default async function PublicLayout({
                     href="/upload"
                     className="text-ink-soft hover:text-flame"
                   >
-                    Đăng tài liệu
+                    {copy.upload}
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <p className="text-ink text-[13px] font-semibold">
-                Tiện ích
-              </p>
+              <p className="text-ink text-[13px] font-semibold">Tiện ích</p>
               <ul className="text-ink-soft mt-4 space-y-3 text-sm">
                 <li>
                   <Link
@@ -271,5 +185,72 @@ export default async function PublicLayout({
         </div>
       </footer>
     </div>
+  );
+}
+
+async function AuthNavigation({ locale }: { locale: Locale }) {
+  const session = await auth();
+  const copy = I18N[locale];
+
+  return (
+    <>
+      {session?.user ? (
+        <div className="glass-panel flex shrink-0 items-center gap-2 rounded-full p-1">
+          <LanguageToggle locale={locale} />
+          <ThemeToggle />
+          <Link
+            href="/upload"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "hidden sm:inline-flex",
+            )}
+          >
+            {copy.upload}
+          </Link>
+          <Link
+            href="/profile"
+            className="hidden min-w-0 items-center gap-2 text-sm hover:opacity-80 sm:flex"
+          >
+            <Avatar
+              src={session.user.image}
+              name={session.user.name ?? "?"}
+              size="sm"
+            />
+            <span className="text-ink max-w-[10rem] truncate">
+              {session.user.name}
+            </span>
+            <span className="text-ink-soft hidden whitespace-nowrap xl:inline">
+              ·{" "}
+              {session.user.role === "USER"
+                ? copy.roleUser
+                : session.user.role === "MODERATOR"
+                  ? copy.roleModerator
+                  : copy.roleAdmin}
+            </span>
+          </Link>
+          <LogoutButton />
+        </div>
+      ) : (
+        <div className="glass-panel flex min-w-0 shrink-0 items-center gap-1 rounded-full p-1 sm:gap-2">
+          <LanguageToggle locale={locale} />
+          <ThemeToggle />
+          <Link
+            href="/login"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "px-2 sm:px-3",
+            )}
+          >
+            {copy.login}
+          </Link>
+          <Link
+            href="/register"
+            className={cn(buttonVariants({ size: "sm" }), "px-2 sm:px-3")}
+          >
+            {copy.register}
+          </Link>
+        </div>
+      )}
+    </>
   );
 }

@@ -117,10 +117,20 @@ export const RATE_LIMITS = {
   login: { windowSeconds: 5 * 60, max: 8 } satisfies RateLimitConfig,
   /** Đăng ký — chặn tạo hàng loạt tài khoản rác / spam email xác thực. */
   register: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
+  /** Gửi lại email xác thực — giới hạn theo cả IP và địa chỉ email. */
+  resendVerification: {
+    windowSeconds: 60 * 60,
+    max: 3,
+  } satisfies RateLimitConfig,
   /** Quên mật khẩu — chặn spam email đặt lại mật khẩu tới 1 hộp thư. */
   forgotPassword: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
   /** Đăng nhập hộp thư nội bộ — tách giới hạn khỏi đăng nhập website. */
   mailboxLogin: { windowSeconds: 5 * 60, max: 8 } satisfies RateLimitConfig,
+  /** Đặt lại mật khẩu — giới hạn cả lần thử với token không hợp lệ. */
+  passwordReset: {
+    windowSeconds: 60 * 60,
+    max: 10,
+  } satisfies RateLimitConfig,
   /** Yêu cầu khôi phục hộp thư gửi tới quản trị viên. */
   mailboxSupport: {
     windowSeconds: 60 * 60,
@@ -143,6 +153,8 @@ export const RATE_LIMITS = {
     windowSeconds: 10 * 60,
     max: 30,
   } satisfies RateLimitConfig,
+  /** Nộp bài quiz — hạn chế spam attempt nhưng cho phép học lại bình thường. */
+  quizAttempt: { windowSeconds: 10 * 60, max: 30 } satisfies RateLimitConfig,
   default: {
     windowSeconds: Number(process.env.RATE_LIMIT_WINDOW_SECONDS) || 60,
     max: Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 30,
@@ -150,28 +162,23 @@ export const RATE_LIMITS = {
 } as const;
 
 /**
- * Lấy IP client thật khi có thể, để giới hạn theo TỪNG người thay vì
- * chung 1 bộ đếm cho tất cả.
- *
- * ⚠️ Ứng dụng tự host (không phải Vercel) nên không có sẵn `request.ip`
- * — phải đọc qua header do reverse proxy đặt (`x-forwarded-for` /
- * `x-real-ip`). NẾU app expose thẳng cổng Next.js ra ngoài mà KHÔNG qua
- * reverse proxy nào, các header này sẽ không tồn tại và hàm rơi về
- * "unknown" — lúc đó rate limit áp dụng CHUNG cho mọi người dùng thay vì
- * theo từng người (vẫn chặn được spam hàng loạt, nhưng kém chính xác
- * hơn). → Khi triển khai thật (Giai đoạn 13), đặt Next.js sau Nginx/Caddy
- * và cấu hình chúng set `X-Forwarded-For` để giới hạn theo IP hoạt động
- * đúng như thiết kế.
+ * Chỉ đọc một header IP do nền tảng/proxy đáng tin cậy ghi đè. Không dùng
+ * `x-forwarded-for`: client có thể tự gửi giá trị giả trong chuỗi này.
+ * Khi không có header đáng tin cậy, dùng một bucket chung thay vì tin IP
+ * do client cung cấp.
  */
 export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) return firstIp;
-  }
+  const trustedHeader = process.env.RATE_LIMIT_TRUSTED_IP_HEADER;
+  const header =
+    trustedHeader === "cf-connecting-ip" || trustedHeader === "x-real-ip"
+      ? trustedHeader
+      : process.env.VERCEL === "1"
+        ? "x-real-ip"
+        : null;
+  if (!header) return "unknown";
 
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp;
+  const ip = request.headers.get(header)?.trim();
+  if (ip && ip.length <= 64 && !ip.includes(",")) return ip;
 
   return "unknown";
 }

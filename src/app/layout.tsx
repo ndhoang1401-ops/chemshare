@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { ServiceWorkerRegister } from "@/components/layout/service-worker-register";
+import { getLocale } from "@/lib/i18n-server";
 
 // Font tự lưu trữ (self-hosted qua Fontsource) — không phụ thuộc gọi mạng
 // tới Google Fonts lúc build/runtime, giúp tải nhanh và ổn định hơn khi
@@ -31,13 +33,15 @@ export const metadata: Metadata = {
     "Nền tảng chia sẻ tài liệu Hóa học dành cho học sinh, sinh viên, giáo viên và người tự học. Tài liệu được kiểm duyệt trước khi công khai.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
-    <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="bg-paper font-body text-ink min-h-screen antialiased">
         <ThemeProvider
           attribute="class"
@@ -46,6 +50,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <ServiceWorkerRegister />
         </ThemeProvider>
       </body>
     </html>

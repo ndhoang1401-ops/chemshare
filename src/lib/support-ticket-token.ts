@@ -35,14 +35,12 @@ export function parseSupportTicketToken(token: string) {
     return null;
   }
 
-  const expected = Buffer.from(
-    signTicketAccess(ticketId, expiresAt),
-    "base64url",
-  );
-  const received = Buffer.from(signature, "base64url");
+  const expected = signTicketAccess(ticketId, expiresAt);
+  const expectedBuffer = Buffer.from(expected, "ascii");
+  const receivedBuffer = Buffer.from(signature, "ascii");
   if (
-    expected.length !== received.length ||
-    !timingSafeEqual(expected, received)
+    expectedBuffer.length !== receivedBuffer.length ||
+    !timingSafeEqual(expectedBuffer, receivedBuffer)
   ) {
     return null;
   }

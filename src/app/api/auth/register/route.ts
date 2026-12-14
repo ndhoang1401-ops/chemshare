@@ -41,8 +41,22 @@ export async function POST(request: Request) {
   const { email, password, mailboxPassword, displayName } = parsed.data;
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { emailVerifiedAt: true },
+    });
     if (existing) {
+      if (!existing.emailVerifiedAt) {
+        return NextResponse.json(
+          {
+            error: "email_pending_verification",
+            message:
+              "Email này đã đăng ký nhưng chưa xác thực. Hãy gửi lại liên kết xác thực.",
+          },
+          { status: 409 },
+        );
+      }
+
       // Khác với forgot-password, ở bước đăng ký việc báo "email đã tồn
       // tại" là UX tiêu chuẩn và rủi ro lộ thông tin thấp hơn nhiều.
       return NextResponse.json(
@@ -71,7 +85,18 @@ export async function POST(request: Request) {
       user.displayName,
       verifyUrl,
     );
-    await sendMail({ to: user.email, subject, text, html });
+    const emailSent = await sendMail({
+      to: user.email,
+      subject,
+      text,
+      html,
+    });
+    if (!emailSent) {
+      return NextResponse.json(
+        { error: "verification_delivery_failed" },
+        { status: 503 },
+      );
+    }
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

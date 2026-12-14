@@ -4,6 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-log";
 import { reviewDocumentSchema } from "@/lib/validators/document";
 import { USER_ROLES } from "@/lib/constants";
+import {
+  awardDocumentMilestones,
+  countUniqueCommunityDownloads,
+} from "@/lib/rewards";
 import { revalidateTag } from "next/cache";
 
 const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
@@ -47,30 +51,22 @@ export async function POST(
         ? `Tài liệu "${document.title}" của bạn đã được duyệt và hiện đã công khai trên hệ thống.`
         : `Tài liệu "${document.title}" của bạn đã bị từ chối. Lý do: ${note}`;
 
-    // Chống race condition khi 2 kiểm duyệt viên cùng duyệt 1 tài liệu gần
-    // như đồng thời: check `status !== "PENDING"` phía trên nằm NGOÀI
-    // transaction nên cả 2 request đều có thể vượt qua được. Đặt điều kiện
-    // `status: "PENDING"` ngay trong `updateMany` — chỉ MỘT request thắng
-    // (updateMany trả về count = 1), request còn lại nhận count = 0 và bị
-    // từ chối với 409 mà không tạo Review/Notification thừa.
-    const transitioned = await prisma.document.updateMany({
-      where: { id: document.id, status: "PENDING" },
-      data: { status },
-    });
-    if (transitioned.count === 0) {
-      return NextResponse.json({ error: "already_reviewed" }, { status: 409 });
-    }
+    const transitioned = await prisma.$transaction(async (tx) => {
+      const update = await tx.document.updateMany({
+        where: { id: document.id, status: "PENDING" },
+        data: { status },
+      });
+      if (update.count !== 1) return false;
 
-    await prisma.$transaction([
-      prisma.review.create({
+      await tx.review.create({
         data: {
           documentId: document.id,
           moderatorId: session.user.id,
           status,
           note: note || null,
         },
-      }),
-      prisma.notification.create({
+      });
+      await tx.notification.create({
         data: {
           userId: document.uploaderId,
           title:
@@ -79,8 +75,29 @@ export async function POST(
               : "Tài liệu bị từ chối",
           content: notificationContent,
         },
-      }),
-    ]);
+      });
+
+      if (status === "APPROVED") {
+        await awardDocumentMilestones(
+          {
+            userId: document.uploaderId,
+            documentId: document.id,
+            title: document.title,
+            uniqueCommunityDownloads: await countUniqueCommunityDownloads(
+              document.id,
+              tx,
+            ),
+          },
+          tx,
+        );
+      }
+
+      return true;
+    });
+
+    if (!transitioned) {
+      return NextResponse.json({ error: "already_reviewed" }, { status: 409 });
+    }
 
     await logActivity({
       userId: session.user.id,

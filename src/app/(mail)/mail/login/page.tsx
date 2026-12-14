@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default async function MailboxLoginPage() {
   if (await getMailboxSession()) redirect("/mail");
   return (
-    <div className="border-line bg-paper-raised/95 mx-auto w-full max-w-md rounded-[var(--radius-tile)] border p-6  sm:p-9">
+    <div className="border-line bg-paper-raised/95 mx-auto w-full max-w-md rounded-[var(--radius-tile)] border p-6 sm:p-9">
       <MailboxLoginForm />
     </div>
   );

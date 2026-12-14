@@ -8,6 +8,9 @@ const outputPath = resolve(
   scriptDirectory,
   "../public/gioi-thieu-du-an-va-phap-luat-viet-nam.pdf",
 );
+const updatedDate = new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "long",
+}).format(new Date());
 
 const html = `<!doctype html>
 <html lang="vi">
@@ -139,7 +142,7 @@ const html = `<!doctype html>
         luật liên quan để tra cứu. Tài liệu này không phải văn bản do cơ quan
         nhà nước ban hành.
       </div>
-      <p class="meta">Ngày 29 tháng 11 năm 2026</p>
+      <p class="meta">Ngày ${updatedDate}</p>
     </section>
 
     <h2>1. Về dự án Nguyên Tố</h2>
@@ -337,7 +340,7 @@ const html = `<!doctype html>
     </p>
     <p class="footer">
       NGUYÊN TỐ · Tài liệu tham khảo được biên soạn riêng cho dự án ·
-      Cập nhật ngày 29/11/2026
+      Cập nhật ngày ${updatedDate}
     </p>
   </body>
 </html>`;

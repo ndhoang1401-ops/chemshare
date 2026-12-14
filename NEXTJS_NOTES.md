@@ -1,6 +1,6 @@
 # Ghi chú kỹ thuật — Next.js 16
 
-Dự án dùng **Next.js 16.2.10**, có một số breaking change so với các bản
+Dự án dùng **Next.js 16.5.1**, có một số breaking change so với các bản
 trước mà mọi giai đoạn sau cần tuân thủ. Ghi lại ở đây để không bị quên khi
 viết code ở các giai đoạn tiếp theo.
 
@@ -394,25 +394,24 @@ lỗi, nhưng `next start`/production sẽ log warning và ảnh không được
 type-check Prisma đã biết trước, xác nhận `output: "standalone"` tự nó
 không gây lỗi gì mới.
 
-## 16. Rate limiting theo IP cần reverse proxy set `X-Forwarded-For` — không tự có khi chạy qua Docker (Giai đoạn 12/13)
+## 16. Rate limiting chỉ tin IP từ proxy được cấu hình rõ (Giai đoạn 12/13)
 
-Nhắc lại rõ hơn từ comment trong `lib/rate-limit.ts` (mục "getClientIp"):
-`docker-compose.yml` ở Giai đoạn 13 chạy Next.js **trực tiếp** trong
-container, expose thẳng cổng 3000 — KHÔNG có reverse proxy nào ở giữa
-tự đặt header `X-Forwarded-For`. Nghĩa là ngay sau khi deploy bằng
-`docker-compose.yml` này (chưa thêm Nginx/Caddy phía trước), rate limit
-đăng nhập/đăng ký/quên mật khẩu (Giai đoạn 12) áp dụng CHUNG cho MỌI
-người dùng thay vì theo từng IP — vẫn chặn được spam hàng loạt, nhưng 1
-người dùng ác ý vẫn có thể vô tình làm rate-limit "dùng hết" cho người
-khác dùng chung.
+Không lấy IP từ `X-Forwarded-For`: request client có thể tự gửi header này
+và giả mạo giá trị đầu chuỗi. `lib/rate-limit.ts` chỉ dùng một header đơn
+do nền tảng đáng tin cậy ghi đè:
 
-→ Muốn rate-limit đúng theo từng IP: đặt Nginx/Caddy/Cloudflare trước
-container `app`, cấu hình set header `X-Forwarded-For` (Nginx:
-`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`), rồi trỏ
-domain qua reverse proxy đó thay vì thẳng cổng 3000. Việc thêm reverse
-proxy nằm NGOÀI phạm vi Giai đoạn 13 (chỉ yêu cầu Dockerfile +
-docker-compose.yml + README) — cố tình để lại làm việc riêng nếu cần,
-tránh đoán sai domain/chứng chỉ TLS của người triển khai.
+- Vercel: `x-real-ip` khi biến nền tảng `VERCEL=1` được bật.
+- Cloudflare Workers: `cf-connecting-ip`, khai báo qua
+  `RATE_LIMIT_TRUSTED_IP_HEADER` trong `wrangler.jsonc`.
+- Self-host: chỉ đặt `RATE_LIMIT_TRUSTED_IP_HEADER` thành `x-real-ip` hoặc
+  `cf-connecting-ip` nếu reverse proxy thực sự ghi đè header đó. Nếu không
+  có cấu hình đáng tin cậy, ứng dụng dùng bucket `unknown` chung thay vì
+  tin IP do client gửi.
+
+Rate-limit hiện vẫn lưu trong bộ nhớ từng instance; nó không phải bộ đếm
+chia sẻ giữa các Vercel function/Worker/container. Muốn giới hạn nhất quán
+khi scale nhiều instance cần một store dùng chung hoặc dịch vụ rate-limit
+của nền tảng.
 
 ## 17. Đổi hướng Docker → Vercel + Neon + R2 (Giai đoạn 13, sau khi xác nhận người dùng không quen quản trị server)
 

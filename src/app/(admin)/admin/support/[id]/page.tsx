@@ -81,7 +81,10 @@ export default async function AdminSupportTicketPage({
         ) : (
           <ol className="space-y-3">
             {ticket.replies.map((reply) => (
-              <li key={reply.id} className="border-line rounded-[var(--radius-tile)] border p-4">
+              <li
+                key={reply.id}
+                className="border-line rounded-[var(--radius-tile)] border p-4"
+              >
                 <div className="flex flex-wrap justify-between gap-2">
                   <p className="text-sm font-semibold">
                     {reply.author?.displayName ?? reply.authorName}

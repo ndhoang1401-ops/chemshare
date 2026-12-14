@@ -65,8 +65,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="mb-7">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mb-6 sm:mb-8">
+        <div className="border-flame/15 bg-flame/8 text-flame mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium">
+          <span className="bg-flame size-1.5 rounded-full" />
+          Thư viện cộng đồng
+        </div>
         <h1 className="font-display text-ink text-3xl font-semibold tracking-tight sm:text-4xl">
           Tìm tài liệu Hóa học
         </h1>
@@ -74,14 +78,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           Lọc theo chủ đề, lớp học hoặc tìm nhanh theo từ khóa và tác giả.
         </p>
       </div>
-      <SearchForm
-        categories={categories}
-        defaultQuery={params.q}
-        defaultCategory={params.category}
-        defaultGrade={params.grade}
-      />
+      <div className="sm:sticky sm:top-[4.75rem] sm:z-10 sm:-mx-4 sm:px-4 sm:py-3">
+        <SearchForm
+          categories={categories}
+          defaultQuery={params.q}
+          defaultCategory={params.category}
+          defaultGrade={params.grade}
+        />
+      </div>
 
-      <div className="mt-7 mb-4 flex items-center justify-between">
+      <div className="mt-6 mb-4 flex items-center justify-between sm:mt-7">
         <p className="text-ink-soft text-sm">
           {total === 0 ? "Không tìm thấy tài liệu nào." : `${total} kết quả`}
         </p>
@@ -100,11 +106,20 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </div>
 
           {pageCount > 1 && (
-            <nav className="mt-8 flex items-center justify-center gap-2">
-              {Array.from({ length: pageCount }, (_, i) => i + 1)
-                .filter(
-                  (p) => p === 1 || p === pageCount || Math.abs(p - page) <= 2,
-                )
+            <nav className="mt-8 flex items-center justify-center gap-1.5 sm:gap-2">
+              {[
+                ...new Set([
+                  1,
+                  pageCount,
+                  page - 2,
+                  page - 1,
+                  page,
+                  page + 1,
+                  page + 2,
+                ]),
+              ]
+                .filter((p) => p >= 1 && p <= pageCount)
+                .sort((a, b) => a - b)
                 .map((p) => (
                   <Link
                     key={p}

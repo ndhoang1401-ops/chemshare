@@ -63,6 +63,19 @@ export async function POST(request: Request) {
         user.internalMailbox.passwordHash,
         parsed.data.password,
       ));
+
+    if (
+      user?.isActive &&
+      user.internalMailbox &&
+      passwordMatches === true &&
+      !user.emailVerifiedAt
+    ) {
+      return NextResponse.json(
+        { error: "email_not_verified" },
+        { status: 403, headers: noStoreHeaders },
+      );
+    }
+
     if (
       !user ||
       !user.isActive ||

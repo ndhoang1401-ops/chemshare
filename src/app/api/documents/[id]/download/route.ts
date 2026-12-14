@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getDownloadUrl } from "@/lib/storage";
-import { USER_ROLES } from "@/lib/constants";
+import { canViewDocument } from "@/lib/document-access";
 import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
-
-const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
+import {
+  awardDocumentMilestones,
+  countUniqueCommunityDownloads,
+} from "@/lib/rewards";
+import { isCommunityEligibleDownload } from "@/lib/reward-eligibility";
 
 export async function POST(
   request: Request,
@@ -42,24 +45,52 @@ export async function POST(
       return NextResponse.json({ error: "not_found" }, { status: 404 });
     }
 
-    const canAccess =
-      document.status === "APPROVED" ||
-      document.uploaderId === session.user.id ||
-      REVIEWER_ROLES.includes(session.user.role);
-
-    if (!canAccess) {
+    if (
+      !canViewDocument({
+        status: document.status,
+        uploaderId: document.uploaderId,
+        userId: session.user.id,
+        userRole: session.user.role,
+      })
+    ) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
 
-    await prisma.$transaction([
-      prisma.document.update({
+    const communityEligible = isCommunityEligibleDownload({
+      documentStatus: document.status,
+      uploaderId: document.uploaderId,
+      userId: session.user.id,
+      userRole: session.user.role,
+    });
+
+    await prisma.$transaction(async (tx) => {
+      const updatedDocument = await tx.document.update({
         where: { id: document.id },
         data: { downloadCount: { increment: 1 } },
-      }),
-      prisma.download.create({
-        data: { documentId: document.id, userId: session.user.id },
-      }),
-    ]);
+      });
+      await tx.download.create({
+        data: {
+          documentId: document.id,
+          userId: session.user.id,
+          communityEligible,
+        },
+      });
+
+      if (communityEligible && updatedDocument.downloadCount >= 10) {
+        await awardDocumentMilestones(
+          {
+            userId: document.uploaderId,
+            documentId: document.id,
+            title: document.title,
+            uniqueCommunityDownloads: await countUniqueCommunityDownloads(
+              document.id,
+              tx,
+            ),
+          },
+          tx,
+        );
+      }
+    });
 
     const url = await getDownloadUrl(
       document.fileUrl,

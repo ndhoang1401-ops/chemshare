@@ -14,7 +14,7 @@ export function ThemeToggle() {
       title="Chuyển đổi giao diện sáng/tối"
       aria-label="Chuyển đổi giao diện sáng/tối"
       className={cn(
-        "border-line bg-paper-raised text-ink-soft hover:text-ink hover:border-ink-soft focus-visible:ring-flame/40 flex size-9 items-center justify-center rounded-[var(--radius-tile)] border transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none",
+        "glass-control focus-visible:ring-flame/40 flex size-9 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none",
       )}
     >
       <SunMoon className="size-[18px]" />

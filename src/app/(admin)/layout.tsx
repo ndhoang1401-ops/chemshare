@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { ROLE_LABELS, USER_ROLES } from "@/lib/constants";
+import { USER_ROLES } from "@/lib/constants";
 import { Avatar } from "@/components/ui/avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { NavLink } from "@/components/layout/nav-link";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LanguageToggle } from "@/components/layout/language-toggle";
+import { I18N } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n-server";
 import {
   LayoutDashboard,
   ClipboardCheck,
@@ -26,6 +29,8 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
+  const locale = await getLocale();
+  const copy = I18N[locale];
 
   // Phòng vệ ở tầng layout, ngoài proxy.ts đã chặn ở tầng route.
   if (!session?.user || !REVIEWER_ROLES.includes(session.user.role)) {
@@ -41,11 +46,12 @@ export default async function AdminLayout({
           <Link href="/" className="flex items-center gap-2">
             <Logo size="sm" />
             <span className="text-ink-soft font-display hidden text-sm font-semibold sm:inline">
-              / Quản trị
+              / {copy.administration}
             </span>
           </Link>
 
           <div className="flex min-w-0 shrink-0 items-center gap-3">
+            <LanguageToggle locale={locale} />
             <ThemeToggle />
             <Avatar
               src={session.user.image}
@@ -56,7 +62,12 @@ export default async function AdminLayout({
               {session.user.name}
               <span className="text-ink-soft whitespace-nowrap">
                 {" "}
-                · {ROLE_LABELS[session.user.role]}
+                ·{" "}
+                {session.user.role === "USER"
+                  ? copy.roleUser
+                  : session.user.role === "MODERATOR"
+                    ? copy.roleModerator
+                    : copy.roleAdmin}
               </span>
             </span>
             <LogoutButton />
@@ -67,45 +78,45 @@ export default async function AdminLayout({
           <nav className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-3 py-2 sm:px-6 lg:px-8">
             <NavLink
               href="/admin"
-              label="Dashboard"
+              label={copy.dashboard}
               icon={<LayoutDashboard className="h-3.5 w-3.5" />}
             />
             <NavLink
               href="/admin/approvals"
-              label="Phê duyệt"
+              label={copy.approvals}
               icon={<ClipboardCheck className="h-3.5 w-3.5" />}
             />
             <NavLink
               href="/admin/documents"
-              label="Tài liệu"
+              label={copy.documents}
               icon={<FileText className="h-3.5 w-3.5" />}
               matchPrefix
             />
             <NavLink
               href="/admin/stats"
-              label="Thống kê"
+              label={copy.stats}
               icon={<BarChart3 className="h-3.5 w-3.5" />}
             />
             {isAdmin && (
               <>
                 <NavLink
                   href="/admin/users"
-                  label="Người dùng"
+                  label={copy.users}
                   icon={<Users className="h-3.5 w-3.5" />}
                 />
                 <NavLink
                   href="/admin/categories"
-                  label="Danh mục"
+                  label={copy.categories}
                   icon={<FolderKanban className="h-3.5 w-3.5" />}
                 />
                 <NavLink
                   href="/admin/logs"
-                  label="Nhật ký"
+                  label={copy.logs}
                   icon={<ScrollText className="h-3.5 w-3.5" />}
                 />
                 <NavLink
                   href="/admin/support"
-                  label="Hỗ trợ"
+                  label={copy.support}
                   icon={<LifeBuoy className="h-3.5 w-3.5" />}
                   matchPrefix
                 />

@@ -109,6 +109,8 @@ model User {
   sentMessages         DirectMessage[]      @relation("DirectMessageSender")
   internalMailbox      InternalMailbox?
   supportReplies       SupportTicketReply[]
+  quizAttempts         QuizAttempt[]
+  rewardEvents         RewardEvent[]
 
   @@index([role])
   @@map("users")
@@ -158,8 +160,10 @@ model Document {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  reviews   Review[]
-  downloads Download[]
+  reviews       Review[]
+  downloads     Download[]
+  quizQuestions QuizQuestion[]
+  quizAttempts  QuizAttempt[]
 
   @@index([status])
   @@index([categoryId])
@@ -188,15 +192,64 @@ model Review {
   @@map("reviews")
 }
 
-model Download {
+/// Câu hỏi trắc nghiệm được biên tập cho một tài liệu.
+model QuizQuestion {
   id           String   @id @default(cuid())
   documentId   String   @map("document_id")
   document     Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  userId       String   @map("user_id")
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  downloadedAt DateTime @default(now()) @map("downloaded_at")
+  prompt       String   @db.Text
+  options      Json
+  correctIndex Int      @map("correct_index")
+  explanation  String?  @db.Text
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
 
-  @@index([documentId])
+  @@index([documentId, sortOrder])
+  @@map("quiz_questions")
+}
+
+/// Lịch sử làm quiz; đáp án đúng không được gửi tới client trước khi nộp bài.
+model QuizAttempt {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId String   @map("document_id")
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  score      Int
+  total      Int
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([documentId, createdAt])
+  @@map("quiz_attempts")
+}
+
+/// Sổ cái điểm thưởng có khóa duy nhất để chặn ghi nhận điểm lặp.
+model RewardEvent {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points      Int
+  reason      String
+  sourceId    String   @map("source_id")
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, reason, sourceId])
+  @@index([userId, createdAt])
+  @@map("reward_events")
+}
+
+model Download {
+  id                String   @id @default(cuid())
+  documentId        String   @map("document_id")
+  document          Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId            String   @map("user_id")
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communityEligible Boolean  @default(false) @map("community_eligible")
+  downloadedAt      DateTime @default(now()) @map("downloaded_at")
+
+  @@index([documentId, communityEligible, userId])
   @@index([userId])
   @@map("downloads")
 }

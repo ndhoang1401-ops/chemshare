@@ -79,8 +79,14 @@ const nextConfig: NextConfig = {
       {
         // Áp cho toàn bộ route (trang lẫn API) — không có đánh đổi hiệu
         // năng nào (khác với CSP nonce ở trên), nên không cần thu hẹp
-        // phạm vi.
-        source: "/(.*)",
+        // phạm vi. NGOẠI TRỪ /api/files: route này phục vụ chính file PDF
+        // được nhúng vào <iframe> ở trang chi tiết tài liệu. frame-ancestors
+        // 'none' + X-Frame-Options: DENY nằm trên response của TÀI LIỆU
+        // BÊN TRONG frame sẽ khiến chính iframe đó bị trình duyệt chặn →
+        // mất chức năng xem trước (lỗi này đã gặp thật). File ở đây là
+        // PDF/DOCX/PPTX inert (không có script app để bảo vệ) nên loại
+        // trừ CSP/XFO ở đây là an toàn; các header còn lại vẫn giữ.
+        source: "/((?!api/files).*)",
         headers: [
           { key: "Content-Security-Policy", value: cspHeader },
           // Chặn nhúng site vào iframe domain khác (chống clickjacking).
@@ -115,6 +121,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Route phục vụ file storage-local: giữ nosniff/HSTS..., bỏ CSP
+        // và X-Frame-Options để PDF render được trong iframe (xem chú
+        // thích ở nhóm header tổng phía trên).
+        source: "/api/files/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+      {
         source: "/mail/support/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
@@ -124,4 +148,6 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-initOpenNextCloudflareForDev();
+if (process.env.NODE_ENV === "development") {
+  initOpenNextCloudflareForDev();
+}

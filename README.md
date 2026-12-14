@@ -3,9 +3,10 @@
 Nền tảng chia sẻ tài liệu Hóa học dành cho học sinh, sinh viên, giáo viên và
 người tự học. Tài liệu chỉ công khai sau khi được kiểm duyệt viên phê duyệt.
 
-> 🚧 **Đang trong quá trình xây dựng.** Dự án được phát triển theo từng giai
-> đoạn — xem [`ROADMAP.md`](./ROADMAP.md) để biết tiến độ và những gì đã/
-> chưa hoàn thành. Trạng thái hiện tại cũng hiển thị trực tiếp trên trang chủ.
+> Dự án đã hoàn thành các giai đoạn nền tảng, xác thực, chia sẻ tài liệu,
+> công cụ Hóa học, cộng đồng và vận hành cơ bản. Xem [`ROADMAP.md`](./ROADMAP.md)
+> để biết các hạng mục đã triển khai cùng những phần còn cần xác minh
+> trong môi trường triển khai thực.
 
 ## Công nghệ
 
@@ -84,10 +85,14 @@ Mật khẩu chung: `MatKhau123!`
 
 ### Chưa cấu hình SMTP?
 
-Không sao — khi chưa điền `EMAIL_SERVER_HOST` thật trong `.env`, email xác
-thực/đặt lại mật khẩu sẽ được **in thẳng ra terminal** đang chạy
-`npm run dev` (kèm link để bấm), không cần SMTP thật để test luồng đăng
-ký/quên mật khẩu.
+Khi phát triển local mà chưa điền `EMAIL_SERVER_HOST`, email xác thực được
+in vào terminal đang chạy `npm run dev` để thử. Production phải cấu hình SMTP;
+nếu chưa gửi được, đăng ký vẫn được lưu ở trạng thái chờ xác thực và người
+dùng có thể yêu cầu gửi lại sau khi SMTP hoạt động.
+
+Email xác thực được gửi tới **hộp thư email thật** của địa chỉ đăng ký (Gmail,
+Outlook...), không gửi vào hộp thư nội bộ `/mail`. Người dùng cần xác thực
+email thật trước; hộp thư nội bộ chỉ mở sau đó bằng mật khẩu hộp thư riêng.
 
 ### Hộp thư nội bộ
 
@@ -100,8 +105,9 @@ hỗ trợ. Người gửi nhận một liên kết riêng để theo dõi; Admi
 `/admin/support`, cập nhật trạng thái và gửi phản hồi qua email nếu đã cấu
 hình SMTP. Hãy lưu liên kết theo dõi ngay sau khi gửi; email xác nhận có thể
 không gửi được nếu SMTP chưa được cấu hình. Liên kết theo dõi hết hạn sau 30
-ngày. Email xác thực ban đầu vẫn cần SMTP hoặc link in ra terminal để bảo đảm
-xác nhận quyền sở hữu địa chỉ email.
+ngày. Liên kết xác thực ban đầu vẫn cần SMTP hoặc link local in ra terminal
+để xác nhận quyền sở hữu địa chỉ email. Nếu chưa nhận được email, có thể yêu
+cầu gửi lại từ màn hình đăng ký, đăng nhập hoặc trang xác thực.
 
 ### Chưa cấu hình Cloudflare R2 / AWS S3?
 
@@ -162,9 +168,18 @@ file upload).
    | `STORAGE_SECRET_ACCESS_KEY`   | Secret Access Key ở bước 2                                 |
    | `STORAGE_PUBLIC_URL`          | URL public ở bước 2                                        |
    | `STORAGE_REGION`              | `auto`                                                     |
-   | `EMAIL_SERVER_HOST`           | (SMTP thật nếu có, không thì để trống — quên/đặt lại mật khẩu qua email sẽ không gửi được) |
+   | `EMAIL_SERVER_HOST`           | Host SMTP, ví dụ `smtp.gmail.com`                          |
    | `EMAIL_SERVER_PORT`           | `587`                                                      |
-   | `EMAIL_FROM`                  | `Nguyên Tố <no-reply@example.com>`                         |
+   | `EMAIL_SERVER_USER`           | Tài khoản SMTP, ví dụ địa chỉ Gmail                        |
+   | `EMAIL_SERVER_PASSWORD`       | Mật khẩu ứng dụng SMTP; không dùng mật khẩu Gmail thường  |
+   | `EMAIL_FROM`                  | Địa chỉ gửi đã được SMTP cho phép                         |
+
+   Với Gmail, bật **2-Step Verification** rồi tạo **App Password** trong
+   phần bảo mật tài khoản Google. Dùng App Password làm
+   `EMAIL_SERVER_PASSWORD` và cùng địa chỉ Gmail cho
+   `EMAIL_SERVER_USER`/`EMAIL_FROM`. Không đưa App Password vào Git hoặc
+   gửi qua chat. Nếu chưa cấu hình SMTP, xác thực local vẫn dùng được qua
+   liên kết được in trong terminal.
 
    Windows không có sẵn `openssl` thì tạo `AUTH_SECRET` bằng:
    ```powershell
@@ -316,7 +331,7 @@ npm run db:migrate            # tạo + áp dụng migration mới (dev)
 npm run db:deploy              # áp migration đã có, KHÔNG tạo mới (Vercel/Cloudflare có thể cấu hình chạy trước build)
 npm run db:seed                # chạy lại seed dữ liệu mẫu
 npm run db:studio                # mở Prisma Studio (xem/sửa dữ liệu qua UI)
-npm run test:unit                # unit test token hỗ trợ và escaping email
+npm run test:unit                # toàn bộ unit test trong thư mục tests/
 npm run test:e2e                # E2E trên database test PostgreSQL cục bộ
 npm run backup:db               # sao lưu DIRECT_URL bằng pg_dump
 npm run health:check            # kiểm tra /api/health
@@ -350,6 +365,13 @@ Mỗi thư mục còn trống hiện có một `README.md` ghi rõ giai đoạn 
 
 Xem thêm [`NEXTJS_NOTES.md`](./NEXTJS_NOTES.md) cho các lưu ý quan trọng về
 Next.js 16 (breaking changes) cần tuân thủ xuyên suốt dự án.
+
+### Ngôn ngữ giao diện
+
+Website hỗ trợ lựa chọn **Tiếng Việt (`vi`)** và **English (`en`)** bằng nút
+VI/EN trên thanh điều hướng. Lựa chọn được lưu trong cookie `locale` trong
+365 ngày và áp dụng cho khung điều hướng cùng thẻ ngôn ngữ HTML. Phần nội dung
+do thành viên cung cấp không được dịch tự động để tránh thay đổi ý nghĩa.
 
 PDF giới thiệu dự án và các văn bản pháp luật tham khảo được tạo bằng
 `npm run generate:legal-pdf` (cài Chromium lần đầu bằng

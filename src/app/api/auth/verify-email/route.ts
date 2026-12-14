@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { consumeVerificationToken } from "@/lib/tokens";
 
 export async function POST(request: Request) {
@@ -11,16 +10,20 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await consumeVerificationToken(token, "EMAIL_VERIFICATION");
+    const result = await consumeVerificationToken(
+      token,
+      "EMAIL_VERIFICATION",
+      async (tx, userId) => {
+        await tx.user.update({
+          where: { id: userId },
+          data: { emailVerifiedAt: new Date() },
+        });
+      },
+    );
 
     if (!result.ok) {
       return NextResponse.json({ error: result.reason }, { status: 400 });
     }
-
-    await prisma.user.update({
-      where: { id: result.userId },
-      data: { emailVerifiedAt: new Date() },
-    });
 
     return NextResponse.json({ ok: true });
   } catch (error) {

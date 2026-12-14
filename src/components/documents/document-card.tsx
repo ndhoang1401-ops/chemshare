@@ -20,13 +20,13 @@ export function DocumentCard({
   return (
     <Link
       href={`/documents/${doc.slug}`}
-      className="group border-line bg-paper-raised hover:border-ink-soft relative flex min-h-40 flex-col rounded-[var(--radius-tile)] border p-5 transition-colors duration-150"
+      className="glass-card group relative flex min-h-44 flex-col rounded-[1.35rem] p-5 transition duration-200 hover:-translate-y-0.5 sm:p-6"
     >
       <p className="text-ink-soft font-mono text-[11px]">
         {doc.category.name}
         {doc.grade && ` · ${GRADE_LABELS[doc.grade]}`}
       </p>
-      <h3 className="font-display text-ink mt-1.5 line-clamp-2 text-lg leading-snug font-semibold">
+      <h3 className="font-display text-ink group-hover:text-flame mt-2 line-clamp-2 text-lg leading-snug font-semibold transition-colors">
         {doc.title}
       </h3>
       {doc.description && (
@@ -34,7 +34,7 @@ export function DocumentCard({
           {doc.description}
         </p>
       )}
-      <div className="text-ink-soft mt-4 flex items-center justify-between gap-3 text-xs">
+      <div className="border-line/70 text-ink-soft mt-4 flex items-center justify-between gap-3 border-t pt-3 text-xs">
         <span className="min-w-0 truncate">{doc.uploader.displayName}</span>
         <span className="shrink-0 tabular-nums">
           {doc.viewCount.toLocaleString("vi-VN")} xem ·{" "}

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import type { TokenType } from "@prisma/client";
 
 const TOKEN_TTL_MS: Record<TokenType, number> = {
@@ -14,13 +15,17 @@ const TOKEN_TTL_MS: Record<TokenType, number> = {
  * vẫn còn dùng được sau khi user yêu cầu gửi lại email).
  */
 export async function createVerificationToken(userId: string, type: TokenType) {
-  await prisma.verificationToken.deleteMany({ where: { userId, type } });
-
   const token = randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS[type]);
 
-  await prisma.verificationToken.create({
-    data: { userId, token, type, expiresAt },
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`
+      SELECT pg_advisory_xact_lock(hashtext(${userId}), hashtext(${type}))
+    `;
+    await tx.verificationToken.deleteMany({ where: { userId, type } });
+    await tx.verificationToken.create({
+      data: { userId, token, type, expiresAt },
+    });
   });
 
   return token;
@@ -33,22 +38,33 @@ export async function createVerificationToken(userId: string, type: TokenType) {
 export async function consumeVerificationToken(
   token: string,
   type: TokenType,
-): Promise<
-  { ok: true; userId: string } | { ok: false; reason: "not_found" | "expired" }
-> {
-  const record = await prisma.verificationToken.findUnique({
-    where: { token },
+  onConsume: (tx: Prisma.TransactionClient, userId: string) => Promise<void>,
+): Promise<{ ok: true } | { ok: false; reason: "not_found" | "expired" }> {
+  return prisma.$transaction(async (tx) => {
+    const record = await tx.verificationToken.findUnique({
+      where: { token },
+    });
+
+    if (!record || record.type !== type) {
+      return { ok: false, reason: "not_found" };
+    }
+
+    const now = new Date();
+    if (record.expiresAt <= now) {
+      await tx.verificationToken.deleteMany({
+        where: { id: record.id, token, type },
+      });
+      return { ok: false, reason: "expired" };
+    }
+
+    const consumed = await tx.verificationToken.deleteMany({
+      where: { id: record.id, token, type, expiresAt: { gt: now } },
+    });
+    if (consumed.count !== 1) {
+      return { ok: false, reason: "not_found" };
+    }
+
+    await onConsume(tx, record.userId);
+    return { ok: true };
   });
-
-  if (!record || record.type !== type) {
-    return { ok: false, reason: "not_found" };
-  }
-
-  if (record.expiresAt < new Date()) {
-    await prisma.verificationToken.delete({ where: { id: record.id } });
-    return { ok: false, reason: "expired" };
-  }
-
-  await prisma.verificationToken.delete({ where: { id: record.id } });
-  return { ok: true, userId: record.userId };
 }

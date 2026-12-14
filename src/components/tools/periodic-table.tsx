@@ -1,9 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Atom, Search } from "lucide-react";
 import { ELEMENTS, type ChemicalElement } from "@/lib/chemistry/elements";
-import { AtomModel } from "@/components/tools/atom-model";
+
+const AtomModel = dynamic(
+  () =>
+    import("@/components/tools/atom-model").then((module) => module.AtomModel),
+  {
+    loading: () => (
+      <div className="h-[300px] animate-pulse rounded-[var(--radius-tile)] bg-slate-900 sm:h-[340px]" />
+    ),
+  },
+);
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +56,7 @@ export function PeriodicTable() {
 
   return (
     <div className="space-y-5">
-      <div className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-4">
+      <div className="glass-card rounded-[1.5rem] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="min-w-[220px] flex-1">
             <label htmlFor="element-search" className="sr-only">
@@ -94,9 +104,14 @@ export function PeriodicTable() {
         </div>
       </div>
 
-      <div className="border-line bg-paper-raised overflow-x-auto rounded-[var(--radius-tile)] border p-3 pb-2 sm:p-5">
+      <div
+        role="region"
+        aria-label="Bảng tuần hoàn, cuộn ngang để xem đủ 18 nhóm nguyên tố"
+        tabIndex={0}
+        className="glass-card focus-visible:outline-flame overflow-x-auto rounded-[1.5rem] p-2 pb-2 focus-visible:outline-2 sm:p-5"
+      >
         <div
-          className="grid gap-1.5"
+          className="grid gap-1 sm:gap-1.5"
           style={{
             gridTemplateColumns: "repeat(18, minmax(2.75rem, 1fr))",
             gridTemplateRows: "repeat(10, minmax(2.75rem, auto))",

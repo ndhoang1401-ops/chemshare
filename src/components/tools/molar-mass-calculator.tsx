@@ -115,7 +115,7 @@ export function MolarMassCalculator() {
 
   return (
     <div className="space-y-5">
-      <section className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-5">
+      <section className="glass-card rounded-[1.5rem] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-ink font-semibold">
@@ -147,7 +147,7 @@ export function MolarMassCalculator() {
 
         <ul
           aria-label="Chất có thể chọn"
-          className="border-line mt-3 max-h-64 divide-y overflow-y-auto rounded-[var(--radius-tile)] border"
+          className="divide-line/50 border-line/50 bg-paper-raised/45 mt-3 max-h-64 divide-y overflow-y-auto rounded-2xl border"
         >
           {compoundOptions.length > 0 ? (
             compoundOptions.map((compound) => {
@@ -248,7 +248,7 @@ export function MolarMassCalculator() {
             {comparison.map((item, index) => (
               <article
                 key={item.formula}
-                className="border-line bg-paper rounded-[var(--radius-tile)] border p-4"
+                className="glass-card rounded-2xl p-4"
               >
                 <p className="text-ink-soft truncate text-xs">
                   {selectedCompounds[index]?.name ?? "Hợp chất"}
@@ -266,7 +266,7 @@ export function MolarMassCalculator() {
         )}
       </section>
 
-      <section className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-5">
+      <section className="glass-card rounded-[1.5rem] p-4 sm:p-6">
         <h2 className="text-ink font-semibold">Tính một công thức bất kỳ</h2>
         <p className="text-ink-soft mt-1 text-sm">
           Hỗ trợ ngoặc lồng nhau, hợp chất phức và nước kết tinh.
@@ -313,7 +313,7 @@ export function MolarMassCalculator() {
         )}
 
         {result && (
-          <div className="border-line bg-paper mt-5 rounded-[var(--radius-tile)] border p-5">
+          <div className="glass-card mt-5 rounded-2xl p-4 sm:p-5">
             <p className="text-ink-soft text-sm">Khối lượng mol của</p>
             <p className="text-ink font-mono text-lg font-semibold">
               {result.formula}

@@ -63,12 +63,7 @@ async function executeSearchDocuments({
       status = 'APPROVED'
       ${category ? Prisma.sql`AND category_id = ${category.id}` : Prisma.empty}
       ${grade ? Prisma.sql`AND grade = ${grade}` : Prisma.empty}
-      AND (
-        setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
-        setweight(to_tsvector('simple', coalesce(array_to_string(keywords, ' '), '')), 'B') ||
-        setweight(to_tsvector('simple', coalesce(author, '')), 'B') ||
-        setweight(to_tsvector('simple', coalesce(description, '')), 'C')
-      ) @@ websearch_to_tsquery('simple', ${trimmedQuery})
+      AND search_vector @@ websearch_to_tsquery('simple', ${trimmedQuery})
     `;
 
     const [countResult, ranked] = await Promise.all([
@@ -82,10 +77,7 @@ async function executeSearchDocuments({
         FROM documents
         WHERE ${filters}
         ORDER BY ts_rank(
-          setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
-          setweight(to_tsvector('simple', coalesce(array_to_string(keywords, ' '), '')), 'B') ||
-          setweight(to_tsvector('simple', coalesce(author, '')), 'B') ||
-          setweight(to_tsvector('simple', coalesce(description, '')), 'C'),
+          search_vector,
           websearch_to_tsquery('simple', ${trimmedQuery})
         ) DESC, created_at DESC
         LIMIT ${SEARCH_PAGE_SIZE}

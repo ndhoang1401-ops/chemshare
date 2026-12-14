@@ -22,7 +22,7 @@ export default async function SupportTicketPage({
   if (!ticket) notFound();
 
   return (
-    <article className="border-line bg-paper-raised/95 mx-auto max-w-3xl rounded-[var(--radius-tile)] border p-6  sm:p-9">
+    <article className="border-line bg-paper-raised/95 mx-auto max-w-3xl rounded-[var(--radius-tile)] border p-6 sm:p-9">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-ink-soft font-mono text-xs">

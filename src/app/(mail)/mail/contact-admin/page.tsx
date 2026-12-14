@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function ContactAdminPage() {
   return (
-    <div className="border-line bg-paper-raised/95 mx-auto w-full max-w-xl rounded-[var(--radius-tile)] border p-6  sm:p-9">
+    <div className="border-line bg-paper-raised/95 mx-auto w-full max-w-xl rounded-[var(--radius-tile)] border p-6 sm:p-9">
       <ContactAdminForm />
     </div>
   );

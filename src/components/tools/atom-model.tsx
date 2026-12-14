@@ -85,6 +85,7 @@ export function AtomModel({ element }: { element: ChemicalElement }) {
       setCanvasUnavailable(true);
       return;
     }
+    setCanvasUnavailable(false);
     const context: CanvasRenderingContext2D = contextValue;
 
     const particles = createCloud(element.shells);
@@ -128,13 +129,16 @@ export function AtomModel({ element }: { element: ChemicalElement }) {
 
       const cosPitch = Math.cos(rotation.pitch);
       const sinPitch = Math.sin(rotation.pitch);
+      const shellTurns = Array.from(
+        { length: element.shells.length },
+        (_, shell) => {
+          const shellTurn =
+            automaticTurn * (1 + shell * 0.12) + rotation.yaw + shell * 0.23;
+          return { cosYaw: Math.cos(shellTurn), sinYaw: Math.sin(shellTurn) };
+        },
+      );
       const projected = particles.map((particle) => {
-        const shellTurn =
-          automaticTurn * (1 + particle.shell * 0.12) +
-          rotation.yaw +
-          particle.shell * 0.23;
-        const cosYaw = Math.cos(shellTurn);
-        const sinYaw = Math.sin(shellTurn);
+        const { cosYaw, sinYaw } = shellTurns[particle.shell];
         const turnedX = particle.x * cosYaw + particle.z * sinYaw;
         const turnedZ = particle.z * cosYaw - particle.x * sinYaw;
         const turnedY = particle.y * cosPitch - turnedZ * sinPitch;
@@ -197,13 +201,17 @@ export function AtomModel({ element }: { element: ChemicalElement }) {
     }
 
     function animate(time: number) {
+      animationFrame = null;
+      if (!visible) return;
       draw(time);
-      animationFrame = window.requestAnimationFrame(animate);
+      if (!reducedMotion) {
+        animationFrame = window.requestAnimationFrame(animate);
+      }
     }
 
     function startAnimation() {
       if (!visible || reducedMotion || animationFrame !== null) {
-        draw(performance.now());
+        if (visible) draw(performance.now());
         return;
       }
       animationFrame = window.requestAnimationFrame(animate);
@@ -295,7 +303,8 @@ export function AtomModel({ element }: { element: ChemicalElement }) {
     function handleMotionPreferenceChange(event: MediaQueryListEvent) {
       reducedMotion = event.matches;
       stopAnimation();
-      startAnimation();
+      draw(performance.now());
+      if (!reducedMotion) startAnimation();
     }
 
     const resizeObserver =

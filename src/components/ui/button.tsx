@@ -3,18 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--radius-tile)] text-sm font-medium whitespace-nowrap transition-colors duration-150 active:opacity-80 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[1.1rem] text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[.98] active:opacity-90 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-flame/40 focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
   {
     variants: {
       variant: {
-        primary: "bg-flame text-on-flame hover:bg-flame-strong",
+        primary:
+          "bg-flame text-on-flame shadow-sm hover:-translate-y-px hover:bg-flame-strong hover:shadow-md",
         outline:
-          "border border-line bg-paper-raised text-ink hover:border-ink-soft",
+          "border border-line/70 bg-paper-raised/65 text-ink shadow-sm backdrop-blur-sm hover:border-ink-soft hover:bg-paper-raised",
         ghost: "text-flame hover:bg-flame/10",
       },
       size: {
         default: "h-11 px-5",
-        sm: "h-9 rounded-lg px-3",
+        sm: "h-9 rounded-lg px-1.5 text-[13px] gap-1 sm:px-3 sm:gap-2 sm:text-sm",
       },
     },
     defaultVariants: {

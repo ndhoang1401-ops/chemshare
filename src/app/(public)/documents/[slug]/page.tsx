@@ -5,26 +5,29 @@ import Link from "next/link";
 import { Eye, Download as DownloadIcon } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { canViewDocument } from "@/lib/document-access";
 import { getDownloadUrl } from "@/lib/storage";
-import { GRADE_LABELS, USER_ROLES } from "@/lib/constants";
+import { GRADE_LABELS } from "@/lib/constants";
 import { DocumentStatusBadge } from "@/components/documents/document-status-badge";
 import { DocumentCard } from "@/components/documents/document-card";
 import { DownloadButton } from "@/components/documents/download-button";
-
-const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
+import { DocumentQuiz } from "@/components/documents/document-quiz";
+import { QuizManager } from "@/components/documents/quiz-manager";
+import { getRecommendedDocuments } from "@/lib/recommendations";
 
 interface DocumentPageProps {
   params: Promise<{ slug: string }>;
 }
 
 // React.cache() giúp generateMetadata và component trang dùng chung 1
-// lượt truy vấn thay vì gọi Prisma 2 lần cho cùng 1 request.
+// lượt truy vấn trong request mà không cache trạng thái phân quyền giữa người dùng.
 const getDocumentBySlug = cache(async (slug: string) => {
   return prisma.document.findUnique({
     where: { slug },
     include: {
       category: { select: { name: true, slug: true } },
       uploader: { select: { id: true, displayName: true } },
+      _count: { select: { quizQuestions: true } },
     },
   });
 });
@@ -35,6 +38,19 @@ export async function generateMetadata({
   const { slug } = await params;
   const document = await getDocumentBySlug(slug);
   if (!document) return {};
+
+  const session = document.status === "APPROVED" ? null : await auth();
+  if (
+    !canViewDocument({
+      status: document.status,
+      uploaderId: document.uploaderId,
+      userId: session?.user?.id,
+      userRole: session?.user?.role,
+    })
+  ) {
+    return {};
+  }
+
   return {
     title: document.title,
     description: document.description ?? undefined,
@@ -55,43 +71,70 @@ export default async function DocumentDetailPage({
 
   const session = await auth();
   const isOwner = session?.user?.id === document.uploaderId;
-  const isReviewer =
-    !!session?.user && REVIEWER_ROLES.includes(session.user.role);
-  const canView = document.status === "APPROVED" || isOwner || isReviewer;
-
   // Tài liệu chưa duyệt không công khai — trả 404 thay vì 403 để không
   // lộ sự tồn tại của tài liệu cho người không liên quan.
-  if (!canView) notFound();
-
-  // Tăng lượt xem — không chặn render nếu lỗi (vd. duyệt trùng lúc DB bận).
-  await prisma.document
-    .update({
-      where: { id: document.id },
-      data: { viewCount: { increment: 1 } },
+  if (
+    !canViewDocument({
+      status: document.status,
+      uploaderId: document.uploaderId,
+      userId: session?.user?.id,
+      userRole: session?.user?.role,
     })
-    .catch(() => {});
+  ) {
+    notFound();
+  }
 
   const isPdf = document.fileType === "application/pdf";
-  const previewUrl = isPdf
-    ? await getDownloadUrl(document.fileUrl, 300, "inline", document.fileName)
-    : null;
-
-  const related = await prisma.document.findMany({
-    where: {
-      status: "APPROVED",
-      categoryId: document.categoryId,
-      id: { not: document.id },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-    include: {
-      category: { select: { name: true, slug: true } },
-      uploader: { select: { displayName: true } },
-    },
-  });
+  const [previewUrl, related, downloadHistory, viewCountUpdate] =
+    await Promise.all([
+      isPdf
+        ? getDownloadUrl(document.fileUrl, 300, "inline", document.fileName)
+        : Promise.resolve(null),
+      document.status === "APPROVED"
+        ? prisma.document.findMany({
+            where: {
+              status: "APPROVED",
+              categoryId: document.categoryId,
+              id: { not: document.id },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 4,
+            include: {
+              category: { select: { name: true, slug: true } },
+              uploader: { select: { displayName: true } },
+            },
+          })
+        : Promise.resolve([]),
+      session?.user && document.status === "APPROVED"
+        ? prisma.download.findMany({
+            where: { userId: session.user.id },
+            orderBy: { downloadedAt: "desc" },
+            take: 30,
+            select: { document: { select: { categoryId: true } } },
+          })
+        : Promise.resolve([]),
+      prisma.document
+        .update({
+          where: { id: document.id },
+          data: { viewCount: { increment: 1 } },
+        })
+        .catch(() => null),
+    ]);
+  void viewCountUpdate;
+  const preferredCategoryIds = [
+    ...new Set(downloadHistory.map((download) => download.document.categoryId)),
+  ];
+  const recommendations =
+    document.status === "APPROVED"
+      ? await getRecommendedDocuments(
+          document,
+          preferredCategoryIds,
+          related.map(({ id }) => id),
+        )
+      : [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
       {document.status !== "APPROVED" && (
         <div className="border-amber/30 bg-amber/5 text-amber mb-6 rounded-[var(--radius-tile)] border px-4 py-3 text-sm">
           Tài liệu này chưa được duyệt, chỉ bạn và kiểm duyệt viên xem được.{" "}
@@ -99,7 +142,7 @@ export default async function DocumentDetailPage({
         </div>
       )}
 
-      <p className="text-ink-soft font-mono text-xs">
+      <p className="text-ink-soft border-line/60 bg-paper-raised/60 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs">
         <Link
           href={`/search?category=${document.category.slug}`}
           className="hover:text-flame"
@@ -109,7 +152,7 @@ export default async function DocumentDetailPage({
         {document.grade && ` · ${GRADE_LABELS[document.grade]}`}
       </p>
 
-      <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+      <h1 className="font-display mt-4 text-3xl font-semibold tracking-tight text-balance sm:mt-5 sm:text-4xl">
         {document.title}
       </h1>
 
@@ -162,7 +205,7 @@ export default async function DocumentDetailPage({
         </div>
       )}
 
-      <div className="border-line bg-paper-raised mt-7 flex flex-wrap items-center gap-4 rounded-[var(--radius-tile)] border p-4 sm:p-5">
+      <div className="border-line bg-paper-raised mt-6 flex flex-col items-stretch gap-3 rounded-[1.25rem] border p-4 sm:mt-7 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
         <div className="text-ink-soft min-w-0 text-sm">
           <p className="text-ink truncate">{document.fileName}</p>
           <p className="mt-0.5 font-mono text-xs">
@@ -170,7 +213,7 @@ export default async function DocumentDetailPage({
             {formatFileSize(document.fileSize)}
           </p>
         </div>
-        <div className="ml-auto">
+        <div className="sm:ml-auto">
           <DownloadButton
             documentId={document.id}
             isLoggedIn={!!session?.user}
@@ -195,7 +238,7 @@ export default async function DocumentDetailPage({
             src={previewUrl}
             title={document.title}
             loading="lazy"
-            className="border-line bg-paper h-[600px] w-full rounded-[var(--radius-tile)] border"
+            className="border-line bg-paper h-[min(72vh,760px)] min-h-[420px] w-full rounded-[1.5rem] border shadow-sm"
           />
         </div>
       )}
@@ -207,10 +250,48 @@ export default async function DocumentDetailPage({
         </p>
       )}
 
+      {document.status === "APPROVED" && (
+        <div className="mt-8 space-y-4">
+          <DocumentQuiz documentId={document.id} />
+          {isOwner && (
+            <QuizManager
+              documentId={document.id}
+              initialCount={document._count.quizQuestions}
+            />
+          )}
+        </div>
+      )}
+
+      {recommendations.length > 0 && (
+        <section className="border-line mt-10 border-t pt-8">
+          <div className="mb-4">
+            <p className="text-flame text-xs font-semibold tracking-wide uppercase">
+              Dành cho bạn
+            </p>
+            <h2 className="font-display mt-1 text-xl font-semibold">
+              Tài liệu gợi ý
+            </h2>
+            <p className="text-ink-soft mt-1 text-sm">
+              Gợi ý theo chủ đề, khối lớp, từ khóa và tài liệu bạn đã tải.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {recommendations.map(({ document: recommended, reason }) => (
+              <div key={recommended.id} className="relative">
+                <span className="bg-flame/10 text-flame absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold">
+                  {reason}
+                </span>
+                <DocumentCard document={recommended} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {related.length > 0 && (
         <div className="border-line mt-10 border-t pt-8">
           <h2 className="font-display mb-4 text-lg font-semibold">
-            Tài liệu liên quan
+            Tài liệu cùng chuyên mục
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {related.map((doc) => (

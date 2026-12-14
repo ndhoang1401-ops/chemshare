@@ -144,7 +144,7 @@ export function EquationBalancer() {
 
   return (
     <div className="space-y-5">
-      <section className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-5">
+      <section className="glass-card rounded-[1.5rem] p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-ink font-semibold">
@@ -174,7 +174,7 @@ export function EquationBalancer() {
         {options.length > 0 && (
           <ul
             aria-label="Kết quả tìm chất"
-            className="border-line mt-3 max-h-72 divide-y overflow-y-auto rounded-[var(--radius-tile)] border"
+            className="divide-line/50 border-line/50 bg-paper-raised/45 mt-3 max-h-72 divide-y overflow-y-auto rounded-2xl border"
           >
             {options.map((option) => (
               <li
@@ -283,7 +283,7 @@ export function EquationBalancer() {
         ))}
       </div>
 
-      <details className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-4">
+      <details className="glass-card rounded-2xl p-4">
         <summary className="text-ink cursor-pointer text-sm font-medium">
           Hoặc nhập phương trình trực tiếp
         </summary>
@@ -310,7 +310,7 @@ export function EquationBalancer() {
       {error && <FormBanner variant="error">{error}</FormBanner>}
 
       {result && (
-        <div className="border-line bg-paper-raised rounded-[var(--radius-tile)] border p-5 sm:p-6">
+        <div className="glass-card rounded-[1.5rem] p-4 sm:p-6">
           <p className="text-ink-soft mb-1 text-sm">Phương trình đã cân bằng</p>
           <p className="text-ink font-mono text-xl font-semibold sm:text-2xl">
             {result.balancedEquation}

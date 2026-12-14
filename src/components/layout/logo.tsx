@@ -24,9 +24,14 @@ const SIZE_CLASSES = {
 interface LogoProps {
   size?: keyof typeof SIZE_CLASSES;
   className?: string;
+  compactOnMobile?: boolean;
 }
 
-export function Logo({ size = "lg", className }: LogoProps) {
+export function Logo({
+  size = "lg",
+  className,
+  compactOnMobile = false,
+}: LogoProps) {
   const styles = SIZE_CLASSES[size];
 
   return (
@@ -63,7 +68,12 @@ export function Logo({ size = "lg", className }: LogoProps) {
           <circle cx="24" cy="32.4" r="3" fill="currentColor" />
         </svg>
       </span>
-      <span className="flex min-w-0 flex-col leading-none">
+      <span
+        className={cn(
+          "flex min-w-0 flex-col leading-none",
+          compactOnMobile && "max-[479px]:hidden",
+        )}
+      >
         <span
           className={cn(
             "font-display text-ink font-bold tracking-tight",
