@@ -191,6 +191,25 @@ file upload).
    Prisma nhờ script `vercel-build`) — theo dõi log ngay trên trang, mất
    khoảng 1-2 phút
 
+#### Khôi phục nếu migration dừng với `P3018`
+
+Nếu log báo `generation expression is not immutable` ở migration
+`20261214130000_search_performance`, bản migration cũ đã bị PostgreSQL từ
+chối ngay tại câu lệnh thêm cột; Prisma vì thế đánh dấu migration là lỗi và
+sẽ chặn mọi migration tiếp theo. Lấy bản code đã sửa về máy, đặt
+`DIRECT_URL` trong `.env` thành **Neon Direct connection** (không dùng URL
+pooler), rồi chạy:
+
+```powershell
+npx prisma migrate resolve --rolled-back 20261214130000_search_performance
+npx prisma migrate deploy
+```
+
+Lệnh đầu chỉ xóa trạng thái thất bại để Prisma thử lại migration mới; không
+đánh dấu migration là đã áp dụng. Không dùng `--applied` cho migration này.
+Sau khi hai lệnh chạy thành công, redeploy trên Vercel. Không chia sẻ hoặc
+commit `.env`.
+
 ### 4. Sau khi deploy xong
 
 - Vercel cho 1 link dạng `https://ten-project.vercel.app` — vào thử,

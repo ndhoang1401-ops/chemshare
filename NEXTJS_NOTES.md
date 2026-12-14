@@ -486,3 +486,25 @@ phải domain tự trỏ DNS vào server như hướng Docker.
   `nodejs_compat_populate_process_env` giúp Next.js/Auth.js đọc runtime
   bindings qua `process.env`; `DIRECT_URL` cần nếu build chạy migration.
   R2 upload storage phải cấu hình riêng như mô tả trong README.
+
+## 19. PostgreSQL generated column và full-text search vector
+
+Cột `GENERATED ALWAYS` chỉ chấp nhận biểu thức gồm các hàm `IMMUTABLE`.
+Không dùng kiểu cột này để tạo `tsvector` từ `keywords` dạng mảng: PostgreSQL
+có thể từ chối migration với `generation expression is not immutable`.
+Migration tìm kiếm duy trì cột `search_vector` bằng trigger trước khi insert
+và khi các trường văn bản thay đổi, sau đó tạo GIN index.
+
+Nếu migration `20261214130000_search_performance` lỗi ở câu lệnh đầu tiên khi
+thêm cột, Prisma để lại trạng thái `P3018`. Sau khi cập nhật code chứa migration
+đã sửa, dùng `DIRECT_URL` trỏ tới kết nối trực tiếp và chạy
+`prisma migrate resolve --rolled-back 20261214130000_search_performance`,
+rồi `prisma migrate deploy`. Không đánh dấu migration là `--applied`.
+
+## 20. Service worker không được trả CSS/JS Next.js cũ khi còn online
+
+Cache-first cho `/_next/static/` có thể giữ stylesheet cũ nếu URL asset được
+tái sử dụng, khiến UI lệch kiểu sau deploy. Dùng network-first và chỉ fallback
+về cache khi offline; tăng phiên bản cache để dọn cache cũ khi activate.
+Trong môi trường development, unregister service worker và xóa cache riêng của
+ứng dụng để worker còn sót từ production trên cùng origin không chặn HMR/CSS.

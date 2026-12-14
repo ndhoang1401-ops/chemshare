@@ -403,6 +403,8 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       5 phút và giới hạn thanh phân trang thay vì render toàn bộ trang.
 - [x] Tối ưu PostgreSQL full-text: áp bộ lọc chuyên đề/lớp trong truy vấn
       SQL trước khi phân trang, đếm tổng và lấy ID rank ở cấp database.
+- [x] Duy trì weighted `tsvector` bằng trigger khi nội dung tài liệu thay
+      đổi và lập GIN index; tránh generated expression không immutable.
 - [x] Pool Prisma/pg đặt giới hạn kết nối và timeout phù hợp môi trường
       local/Vercel/Workers.
 - [x] Thêm index composite cho trạng thái tài liệu, ngày tạo, lượt tải,
