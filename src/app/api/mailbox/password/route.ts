@@ -50,7 +50,6 @@ export async function POST(request: Request) {
       where: {
         id: session.user.id,
         isActive: true,
-        emailVerifiedAt: { not: null },
       },
       select: { id: true, passwordHash: true },
     });

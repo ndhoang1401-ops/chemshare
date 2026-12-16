@@ -115,22 +115,10 @@ export function rateLimit(
 export const RATE_LIMITS = {
   /** Đăng nhập — mục tiêu dò mật khẩu (brute-force) phổ biến nhất. */
   login: { windowSeconds: 5 * 60, max: 8 } satisfies RateLimitConfig,
-  /** Đăng ký — chặn tạo hàng loạt tài khoản rác / spam email xác thực. */
+  /** Đăng ký — chặn tạo hàng loạt tài khoản rác. */
   register: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
-  /** Gửi lại email xác thực — giới hạn theo cả IP và địa chỉ email. */
-  resendVerification: {
-    windowSeconds: 60 * 60,
-    max: 3,
-  } satisfies RateLimitConfig,
-  /** Quên mật khẩu — chặn spam email đặt lại mật khẩu tới 1 hộp thư. */
-  forgotPassword: { windowSeconds: 60 * 60, max: 5 } satisfies RateLimitConfig,
   /** Đăng nhập hộp thư nội bộ — tách giới hạn khỏi đăng nhập website. */
   mailboxLogin: { windowSeconds: 5 * 60, max: 8 } satisfies RateLimitConfig,
-  /** Đặt lại mật khẩu — giới hạn cả lần thử với token không hợp lệ. */
-  passwordReset: {
-    windowSeconds: 60 * 60,
-    max: 10,
-  } satisfies RateLimitConfig,
   /** Yêu cầu khôi phục hộp thư gửi tới quản trị viên. */
   mailboxSupport: {
     windowSeconds: 60 * 60,

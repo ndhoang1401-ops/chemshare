@@ -328,7 +328,7 @@ không cần Prisma hoạt động vì proxy.ts không đụng Prisma) — gửi
 (dù vì CSRF hay rate limit), trả về hình dạng next-auth mong đợi:
 `{ url: "<origin>/login?error=CredentialsSignin&code=..." }` thay vì
 `{error, message}` — xem hàm `credentialsCallbackBlockedResponse` trong
-`proxy.ts`. Các route khác (register, forgot-password, upload, download)
+`proxy.ts`. Các route khác (register, upload, download)
 KHÔNG cần đổi vì component gọi chúng tự đọc `data.message`/`data.error`
 một cách an toàn (có fallback), không tự ý `new URL()` như next-auth làm.
 

@@ -50,7 +50,6 @@ export async function POST(request: Request) {
       select: {
         id: true,
         isActive: true,
-        emailVerifiedAt: true,
         internalMailbox: {
           select: { id: true, passwordHash: true },
         },
@@ -65,21 +64,8 @@ export async function POST(request: Request) {
       ));
 
     if (
-      user?.isActive &&
-      user.internalMailbox &&
-      passwordMatches === true &&
-      !user.emailVerifiedAt
-    ) {
-      return NextResponse.json(
-        { error: "email_not_verified" },
-        { status: 403, headers: noStoreHeaders },
-      );
-    }
-
-    if (
       !user ||
       !user.isActive ||
-      !user.emailVerifiedAt ||
       !user.internalMailbox ||
       !passwordMatches
     ) {

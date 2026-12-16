@@ -27,9 +27,8 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
 ## ✅ Giai đoạn 1 — Database & Prisma (hoàn tất)
 
 - [x] `prisma/schema.prisma` đầy đủ: User, Category, Document, Review,
-      Download, Notification, VerificationToken (token xác thực email/đặt
-      lại mật khẩu — tự viết, không dùng adapter mặc định của Auth.js),
-      ActivityLog (chuẩn bị cho nhật ký hoạt động ở Giai đoạn 9)
+      Download, Notification, ActivityLog (chuẩn bị cho nhật ký hoạt động ở
+      Giai đoạn 9)
 - [x] Cột DB dùng snake_case qua `@map`/`@@map`, khớp đúng schema tối thiểu
       trong yêu cầu gốc; field Prisma dùng camelCase
 - [x] `grade` tách riêng khỏi `category` (lớp học là chiều lọc độc lập,
@@ -49,11 +48,10 @@ code đã có ở giai đoạn trước (không viết lại từ đầu).
 ## ✅ Giai đoạn 2 — Xác thực (Auth) (hoàn tất)
 
 - [x] Auth.js v5 (`next-auth@beta`), Credentials provider, session JWT
-- [x] Đăng ký (`/register`) → gửi email xác thực tới email thật →
-      `/verify-email?token=`; hỗ trợ gửi lại khi đang chờ xác thực
-- [x] Đăng nhập (`/login`) — chặn nếu email chưa xác thực
-- [x] Quên mật khẩu (`/forgot-password`) → email → `/reset-password?token=`
-      — phản hồi giống nhau dù email có tồn tại hay không (chống dò email)
+- [x] Đăng ký (`/register`) → tạo tài khoản kích hoạt ngay, không bắt buộc
+      xác minh email hoặc hộp thư xác thực
+- [x] Đăng nhập (`/login`) — không chặn tài khoản theo trạng thái xác minh email
+- [x] Đổi mật khẩu trực tiếp cho người đã đăng nhập tại `/profile`
 - [x] Hash mật khẩu bằng Argon2id (hiện dùng WASM qua `hash-wasm`; giữ
       tương thích với hash PHC cũ của `@node-rs/argon2`)
 - [x] `src/proxy.ts` (đúng quy ước Next.js 16, không phải `middleware.ts`)
@@ -296,7 +294,6 @@ dark mode, tối ưu tốc độ) vẫn nằm ở Giai đoạn 11 như kế ho�
       - Đăng nhập: 8 lần / 5 phút / IP — áp trong `proxy.ts` (route do
         next-auth tự sinh, không có `route.ts` riêng để chèn trực tiếp)
       - Đăng ký: 5 lần / giờ / IP (`api/auth/register`)
-      - Quên mật khẩu: 5 lần / giờ / IP (`api/auth/forgot-password`)
       - Upload: 20 lần / giờ / user (`api/documents`)
       - Tải xuống (bổ sung — xem ghi chú "để dành cho Giai đoạn 12" ở
         Giai đoạn 8 phía trên): 60 lần / 10 phút / user
@@ -343,7 +340,7 @@ dark mode, tối ưu tốc độ) vẫn nằm ở Giai đoạn 11 như kế ho�
       - Đăng nhập sai liên tục >8 lần trong 5 phút có bị trả 429 không
       - Dán link `javascript:alert(1)` vào avatar có bị từ chối không
       - Giả lập request CSRF từ origin khác có bị chặn 403 không, vd.:
-        `curl -X POST http://localhost:3000/api/auth/forgot-password -H "Origin: http://evil.com" -H "Content-Type: application/json" -d '{"email":"a@b.com"}'`
+        `curl -X POST http://localhost:3000/api/auth/register -H "Origin: http://evil.com" -H "Content-Type: application/json" -d '{"email":"a@b.com"}'`
       - Devtools → Console khi chạy site có báo lỗi CSP nào không
         (`Refused to execute/connect...`)
 
@@ -450,14 +447,11 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
 - [x] Tạo mailbox riêng cho tài khoản mới với mật khẩu tách biệt; hỗ trợ
       thành viên cũ thiết lập mật khẩu sau khi đăng nhập website.
 - [x] Dùng session mailbox độc lập, token ngẫu nhiên chỉ lưu dạng hash và
-      cookie HttpOnly; yêu cầu tài khoản đã xác thực email, đang hoạt động.
-- [x] Làm rõ hộp thư nội bộ không nhận email xác thực; resend link đến email
-      thật và xử lý rõ tình trạng SMTP chưa gửi được.
+      cookie HttpOnly; yêu cầu tài khoản đang hoạt động.
+- [x] Hộp thư nội bộ dùng trực tiếp tài khoản đã đăng ký, không phụ thuộc
+      xác minh email hay liên kết khôi phục.
 - [x] Tạo inbox có danh sách thư, nội dung, liên kết hành động và trạng thái
       đã đọc; API chỉ truy cập dữ liệu thuộc mailbox của session.
-- [x] Đưa liên kết đặt lại mật khẩu vào mailbox nội bộ khi tài khoản đủ điều
-      kiện; giữ nguyên xác thực email ban đầu và fallback SMTP cho tài khoản
-      chưa có mailbox.
 - [x] Thêm yêu cầu liên hệ quản trị viên khi mất quyền truy cập, có giới hạn
       tốc độ và thông báo đến các quản trị viên đang hoạt động.
 - [x] Thêm các trang `/mail`, `/mail/login`, `/mail/setup`,

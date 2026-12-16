@@ -83,31 +83,17 @@ Mật khẩu chung: `MatKhau123!`
 | Moderator  | kiemduyet@nguyento.dev       |
 | User       | thanhvien@nguyento.dev        |
 
-### Chưa cấu hình SMTP?
-
-Khi phát triển local mà chưa điền `EMAIL_SERVER_HOST`, email xác thực được
-in vào terminal đang chạy `npm run dev` để thử. Production phải cấu hình SMTP;
-nếu chưa gửi được, đăng ký vẫn được lưu ở trạng thái chờ xác thực và người
-dùng có thể yêu cầu gửi lại sau khi SMTP hoạt động.
-
-Email xác thực được gửi tới **hộp thư email thật** của địa chỉ đăng ký (Gmail,
-Outlook...), không gửi vào hộp thư nội bộ `/mail`. Người dùng cần xác thực
-email thật trước; hộp thư nội bộ chỉ mở sau đó bằng mật khẩu hộp thư riêng.
-
 ### Hộp thư nội bộ
 
 Khi đăng ký, mỗi thành viên tạo thêm mật khẩu riêng cho hộp thư nội bộ
-(`/mail`), tách biệt với mật khẩu đăng nhập website. Sau khi xác thực email,
-liên kết đặt lại mật khẩu website sẽ được gửi vào hộp thư này. Thành viên cũ
-có thể đăng nhập website rồi thiết lập hộp thư tại `/mail/setup`. Nếu mất
-quyền truy cập cả hai tài khoản, dùng `/mail/contact-admin` để tạo yêu cầu
-hỗ trợ. Người gửi nhận một liên kết riêng để theo dõi; Admin xử lý tại
+(`/mail`), tách biệt với mật khẩu đăng nhập website. Thành viên cũ có thể
+đăng nhập website rồi thiết lập hộp thư tại `/mail/setup`. Nếu mất quyền truy
+cập cả hai tài khoản, dùng `/mail/contact-admin` để tạo yêu cầu hỗ trợ. Người
+gửi nhận một liên kết riêng để theo dõi; Admin xử lý tại
 `/admin/support`, cập nhật trạng thái và gửi phản hồi qua email nếu đã cấu
 hình SMTP. Hãy lưu liên kết theo dõi ngay sau khi gửi; email xác nhận có thể
 không gửi được nếu SMTP chưa được cấu hình. Liên kết theo dõi hết hạn sau 30
-ngày. Liên kết xác thực ban đầu vẫn cần SMTP hoặc link local in ra terminal
-để xác nhận quyền sở hữu địa chỉ email. Nếu chưa nhận được email, có thể yêu
-cầu gửi lại từ màn hình đăng ký, đăng nhập hoặc trang xác thực.
+ngày.
 
 ### Chưa cấu hình Cloudflare R2 / AWS S3?
 
@@ -364,7 +350,7 @@ public/           # Tệp tĩnh; gồm PDF giới thiệu dự án và tham kh�
 src/
   app/
     (public)/     # Trang chủ, tìm kiếm, hồ sơ thành viên, tài liệu, tiện ích Hóa học
-    (auth)/       # Đăng ký, đăng nhập, quên/đặt lại mật khẩu, xác thực email
+    (auth)/       # Đăng ký và đăng nhập
     (dashboard)/  # Hồ sơ, đăng tải, tài liệu của tôi, thông báo
     (mail)/       # Hộp thư nội bộ, đăng nhập và thiết lập mật khẩu hộp thư
     (admin)/      # Dashboard quản trị, phê duyệt, quản lý người dùng/danh mục

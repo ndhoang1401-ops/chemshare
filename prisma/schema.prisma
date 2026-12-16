@@ -63,13 +63,6 @@ enum Grade {
   @@map("grade")
 }
 
-enum TokenType {
-  EMAIL_VERIFICATION
-  PASSWORD_RESET
-
-  @@map("token_type")
-}
-
 enum SupportTicketStatus {
   OPEN
   IN_PROGRESS
@@ -84,25 +77,23 @@ enum SupportTicketStatus {
 // ─────────────────────────────────────────────────────────────
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique
-  passwordHash    String    @map("password_hash")
-  displayName     String    @map("display_name")
-  avatar          String?
-  bio             String?
-  role            Role      @default(USER)
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  displayName  String   @map("display_name")
+  avatar       String?
+  bio          String?
+  role         Role     @default(USER)
   /// Khóa tài khoản (Giai đoạn 9 — Quản lý người dùng). Tài khoản bị khóa
   /// không đăng nhập được (kiểm tra trong authorize() ở src/auth.ts).
-  isActive        Boolean   @default(true) @map("is_active")
-  emailVerifiedAt DateTime? @map("email_verified_at")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  updatedAt       DateTime  @updatedAt @map("updated_at")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   documents            Document[]           @relation("UploadedDocuments")
   reviews              Review[]             @relation("ModeratorReviews")
   downloads            Download[]
   notifications        Notification[]
-  verificationTokens   VerificationToken[]
   activityLogs         ActivityLog[]
   conversationsAsUserA DirectConversation[] @relation("ConversationUserA")
   conversationsAsUserB DirectConversation[] @relation("ConversationUserB")
@@ -369,22 +360,6 @@ model SupportTicketReply {
 
   @@index([ticketId, createdAt])
   @@map("support_ticket_replies")
-}
-
-/// Token dùng chung cho xác thực email và đặt lại mật khẩu (Giai đoạn 2).
-/// Không dùng bảng VerificationToken mặc định của Auth.js vì luồng
-/// email/password ở đây được tự viết thủ công thay vì qua Adapter.
-model VerificationToken {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  token     String    @unique
-  type      TokenType
-  expiresAt DateTime  @map("expires_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-
-  @@index([userId, type])
-  @@map("verification_tokens")
 }
 
 /// Nhật ký hoạt động cho trang quản trị (Giai đoạn 9) — ví dụ duyệt/từ chối

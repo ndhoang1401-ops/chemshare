@@ -8,12 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormBanner } from "@/components/ui/form-message";
-import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: "Email hoặc mật khẩu không đúng.",
-  email_not_verified:
-    "Email chưa được xác thực. Hãy mở hộp thư email thật (Gmail/Outlook), không phải hộp thư nội bộ /mail.",
   account_suspended:
     "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.",
   rate_limited:
@@ -30,13 +27,11 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    setUnverifiedEmail(null);
 
     startTransition(async () => {
       const result = await signIn("credentials", {
@@ -46,9 +41,6 @@ export function LoginForm() {
       });
 
       if (result?.error) {
-        if (result.code === "email_not_verified") {
-          setUnverifiedEmail(email);
-        }
         setError(
           ERROR_MESSAGES[result.code ?? ""] ??
             "Đã có lỗi xảy ra, vui lòng thử lại.",
@@ -99,10 +91,10 @@ export function LoginForm() {
               Mật khẩu
             </Label>
             <Link
-              href="/forgot-password"
+              href="/profile"
               className="text-ink-soft hover:text-flame text-xs"
             >
-              Quên mật khẩu?
+              Đổi mật khẩu tại Hồ sơ
             </Link>
           </div>
           <Input
@@ -119,9 +111,6 @@ export function LoginForm() {
           {isPending ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>
       </form>
-      {unverifiedEmail && (
-        <ResendVerificationForm initialEmail={unverifiedEmail} />
-      )}
     </div>
   );
 }

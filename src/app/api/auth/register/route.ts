@@ -3,9 +3,6 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { registerSchema } from "@/lib/validators/auth";
-import { createVerificationToken } from "@/lib/tokens";
-import { sendMail, buildVerificationEmail } from "@/lib/email";
-import { getAppUrl } from "@/lib/app-url";
 import { getClientIp, rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
@@ -43,22 +40,10 @@ export async function POST(request: Request) {
   try {
     const existing = await prisma.user.findUnique({
       where: { email },
-      select: { emailVerifiedAt: true },
+      select: { id: true },
     });
     if (existing) {
-      if (!existing.emailVerifiedAt) {
-        return NextResponse.json(
-          {
-            error: "email_pending_verification",
-            message:
-              "Email này đã đăng ký nhưng chưa xác thực. Hãy gửi lại liên kết xác thực.",
-          },
-          { status: 409 },
-        );
-      }
-
-      // Khác với forgot-password, ở bước đăng ký việc báo "email đã tồn
-      // tại" là UX tiêu chuẩn và rủi ro lộ thông tin thấp hơn nhiều.
+      // Ở bước đăng ký, việc báo email đã tồn tại là UX tiêu chuẩn.
       return NextResponse.json(
         { error: "email_taken", message: "Email này đã được đăng ký." },
         { status: 409 },
@@ -70,7 +55,7 @@ export async function POST(request: Request) {
       hashPassword(mailboxPassword),
     ]);
 
-    const user = await prisma.user.create({
+    await prisma.user.create({
       data: {
         email,
         passwordHash,
@@ -78,25 +63,6 @@ export async function POST(request: Request) {
         internalMailbox: { create: { passwordHash: mailboxPasswordHash } },
       },
     });
-
-    const token = await createVerificationToken(user.id, "EMAIL_VERIFICATION");
-    const verifyUrl = `${getAppUrl()}/verify-email?token=${token}`;
-    const { subject, text, html } = buildVerificationEmail(
-      user.displayName,
-      verifyUrl,
-    );
-    const emailSent = await sendMail({
-      to: user.email,
-      subject,
-      text,
-      html,
-    });
-    if (!emailSent) {
-      return NextResponse.json(
-        { error: "verification_delivery_failed" },
-        { status: 503 },
-      );
-    }
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

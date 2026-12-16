@@ -104,7 +104,6 @@ export default async function globalSetup() {
       displayName,
       role,
       passwordHash,
-      emailVerifiedAt: new Date(),
       ...(role === "USER" && email.endsWith("-user@example.test")
         ? {
             internalMailbox: {

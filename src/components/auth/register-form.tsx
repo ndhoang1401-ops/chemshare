@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormBanner, FieldError } from "@/components/ui/form-message";
-import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 
 interface RegisterFormState {
   displayName: string;
@@ -40,15 +39,11 @@ const initialForm: RegisterFormState = {
   confirmMailboxPassword: "",
 };
 
-type VerificationState = "sent" | "delivery_failed" | "already_pending";
-
 export function RegisterForm() {
   const [form, setForm] = useState<RegisterFormState>(initialForm);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
-  const [verificationState, setVerificationState] =
-    useState<VerificationState>("sent");
   const [isPending, startTransition] = useTransition();
 
   function update(key: keyof RegisterFormState) {
@@ -74,18 +69,6 @@ export function RegisterForm() {
         return;
       }
 
-      if (data.error === "verification_delivery_failed") {
-        setSubmittedEmail(form.email);
-        setVerificationState("delivery_failed");
-        return;
-      }
-
-      if (data.error === "email_pending_verification") {
-        setSubmittedEmail(form.email);
-        setVerificationState("already_pending");
-        return;
-      }
-
       if (data.error === "validation_error") {
         setFieldErrors(data.fieldErrors ?? {});
         return;
@@ -99,34 +82,13 @@ export function RegisterForm() {
     return (
       <div className="text-center">
         <h1 className="font-display text-2xl font-semibold">
-          {verificationState === "delivery_failed"
-            ? "Chưa gửi được email xác thực"
-            : verificationState === "already_pending"
-              ? "Tài khoản đang chờ xác thực"
-              : "Kiểm tra email của bạn"}
+          Đăng ký thành công
         </h1>
         <p className="text-ink-soft mt-3 text-sm leading-relaxed">
-          Liên kết xác thực được gửi tới hộp thư email thật (Gmail, Outlook...)
-          của <strong className="text-ink">{submittedEmail}</strong>, không phải
-          hộp thư nội bộ tại <code>/mail</code>. Bạn cần xác thực địa chỉ email
-          trước, sau đó mới đăng nhập hộp thư nội bộ bằng mật khẩu riêng đã tạo.
+          Tài khoản <strong className="text-ink">{submittedEmail}</strong> đã
+          được tạo và có thể đăng nhập ngay. Bạn có thể dùng mật khẩu hộp thư
+          riêng để truy cập <code>/mail</code>.
         </p>
-        {verificationState === "delivery_failed" && (
-          <p className="text-alert mt-3 text-sm">
-            Tài khoản đã được tạo nhưng máy chủ chưa gửi được email. Nếu đang
-            chạy local, kiểm tra terminal; trên production, quản trị viên cần
-            cấu hình SMTP.
-          </p>
-        )}
-        {verificationState === "already_pending" && (
-          <p className="text-ink-soft mt-3 text-sm">
-            Email này đã đăng ký nhưng chưa xác thực. Bạn có thể yêu cầu gửi lại
-            liên kết bên dưới.
-          </p>
-        )}
-        <div className="mt-5 text-left">
-          <ResendVerificationForm initialEmail={submittedEmail} />
-        </div>
         <Link
           href="/login"
           className="text-flame mt-6 inline-block text-sm hover:underline"

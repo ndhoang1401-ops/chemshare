@@ -33,7 +33,6 @@ async function main() {
       passwordHash,
       displayName: "Quản trị viên Demo",
       role: "ADMIN",
-      emailVerifiedAt: new Date(),
     },
   });
 
@@ -45,7 +44,6 @@ async function main() {
       passwordHash,
       displayName: "Kiểm duyệt viên Demo",
       role: "MODERATOR",
-      emailVerifiedAt: new Date(),
     },
   });
 
@@ -57,7 +55,6 @@ async function main() {
       passwordHash,
       displayName: "Thành viên Demo",
       role: "USER",
-      emailVerifiedAt: new Date(),
     },
   });
 

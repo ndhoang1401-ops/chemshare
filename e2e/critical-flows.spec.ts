@@ -3,7 +3,6 @@ import {
   adminEmail,
   baseURL,
   getFixtures,
-  mailboxPassword,
   moderatorEmail,
   password,
   userEmail,
@@ -16,32 +15,6 @@ async function signIn(page: Page, email: string, userPassword: string) {
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
 }
-
-test("password reset is delivered to the private mailbox", async ({ page }) => {
-  await page.goto("/forgot-password");
-  await page.getByLabel("Email", { exact: true }).fill(userEmail);
-  await page.getByRole("button", { name: "Gửi liên kết đặt lại" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Đã gửi liên kết" }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Mở hộp thư nội bộ" }).click();
-
-  await page.getByLabel("Email tài khoản", { exact: true }).fill(userEmail);
-  await page
-    .getByLabel("Mật khẩu hộp thư", { exact: true })
-    .fill(mailboxPassword);
-  await page.getByRole("button", { name: "Mở hộp thư" }).click();
-  await page.waitForURL("**/mail");
-  await page
-    .getByRole("button", { name: /Đặt lại mật khẩu/ })
-    .first()
-    .click();
-  await page.getByRole("link", { name: "Đặt lại mật khẩu" }).click();
-  await expect(page).toHaveURL(/\/reset-password\?token=/);
-  await expect(
-    page.getByRole("heading", { name: "Đặt lại mật khẩu" }),
-  ).toBeVisible();
-});
 
 test("direct messages appear in the user's inbox", async ({ page }) => {
   const fixtures = getFixtures();

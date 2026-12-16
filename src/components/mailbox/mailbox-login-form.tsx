@@ -8,20 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormBanner } from "@/components/ui/form-message";
-import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 
 export function MailboxLoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setUnverifiedEmail(null);
     startTransition(async () => {
       const response = await fetch("/api/mailbox/session", {
         method: "POST",
@@ -29,17 +26,11 @@ export function MailboxLoginForm() {
         body: JSON.stringify({ email, password }),
       });
       const data = (await response.json()) as { error?: string };
-      if (data.error === "email_not_verified") {
-        setError(null);
-        setUnverifiedEmail(email);
-        return;
-      }
       if (!response.ok) {
-        setUnverifiedEmail(null);
         setError(
           data.error === "rate_limited"
             ? "Bạn thử đăng nhập quá nhiều lần. Hãy đợi rồi thử lại."
-            : "Email hoặc mật khẩu hộp thư không đúng, hoặc email chưa được xác thực.",
+            : "Email hoặc mật khẩu hộp thư không đúng.",
         );
         return;
       }
@@ -113,16 +104,6 @@ export function MailboxLoginForm() {
           </p>
         </div>
       </form>
-      {unverifiedEmail && (
-        <div className="space-y-4">
-          <FormBanner variant="error">
-            Xác thực địa chỉ email thật trước khi mở hộp thư nội bộ. Hãy dùng
-            Gmail/Outlook của email đăng ký; hộp thư nội bộ không nhận liên kết
-            xác thực này.
-          </FormBanner>
-          <ResendVerificationForm initialEmail={unverifiedEmail} />
-        </div>
-      )}
     </div>
   );
 }

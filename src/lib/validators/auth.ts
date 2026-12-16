@@ -53,22 +53,3 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
-
-export const forgotPasswordSchema = z.object({
-  email,
-});
-
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-
-export const resetPasswordSchema = z
-  .object({
-    token: z.string().min(1, "Thiếu mã đặt lại mật khẩu"),
-    password,
-    confirmPassword: z.string({ error: "Vui lòng nhập lại mật khẩu" }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Mật khẩu nhập lại không khớp",
-    path: ["confirmPassword"],
-  });
-
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

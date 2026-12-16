@@ -48,7 +48,6 @@ export async function getMailboxSession() {
               email: true,
               displayName: true,
               isActive: true,
-              emailVerifiedAt: true,
             },
           },
         },
@@ -58,8 +57,7 @@ export async function getMailboxSession() {
 
   if (
     !session ||
-    !session.mailbox.user.isActive ||
-    !session.mailbox.user.emailVerifiedAt
+    !session.mailbox.user.isActive
   ) {
     return null;
   }

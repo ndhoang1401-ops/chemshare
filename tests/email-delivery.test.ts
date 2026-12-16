@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("verification email fallback exposes the link only in development", async () => {
+test("email fallback exposes private content only in development", async () => {
   const env = process.env as Record<string, string | undefined>;
   const previousNodeEnv = env.NODE_ENV;
   const previousSmtpHost = env.EMAIL_SERVER_HOST;
@@ -18,9 +18,9 @@ test("verification email fallback exposes the link only in development", async (
     const { sendMail } = await import("../src/lib/email");
     const message = {
       to: "member@example.test",
-      subject: "Email verification",
+      subject: "Support ticket",
       html: "<p>link</p>",
-      text: "https://example.test/verify-email?token=private-token",
+      text: "https://example.test/support/private-token",
     };
 
     env.NODE_ENV = "production";

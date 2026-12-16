@@ -29,8 +29,8 @@ interface SendMailInput {
 
 /**
  * Gửi email qua SMTP và trả về kết quả để route quyết định trạng thái gửi.
- * Nội dung có token chỉ được in ra console ở môi trường phát triển; không
- * ghi liên kết xác thực/đặt lại mật khẩu vào log production.
+ * Nội dung riêng tư chỉ được in ra console ở môi trường phát triển; không
+ * ghi liên kết hỗ trợ hoặc token vào log production.
  */
 export async function sendMail({
   to,
@@ -75,50 +75,6 @@ function logToConsole(
   console.log(
     `\n📧 [DEV EMAIL — ${reason}]\nGửi tới : ${to}\nTiêu đề : ${subject}\n${"-".repeat(50)}\n${text}\n${"-".repeat(50)}\n`,
   );
-}
-
-export function buildVerificationEmail(displayName: string, verifyUrl: string) {
-  const subject = `Xác thực email — ${SITE_NAME}`;
-  const text = `Xin chào ${displayName},
-
-Cảm ơn bạn đã đăng ký tài khoản ${SITE_NAME}. Vui lòng bấm vào liên kết sau để xác thực địa chỉ email:
-
-${verifyUrl}
-
-Liên kết có hiệu lực trong 24 giờ. Nếu bạn không tạo tài khoản này, vui lòng bỏ qua email này.`;
-
-  const html = emailLayout(`
-    <p>Xin chào <strong>${escapeHtml(displayName)}</strong>,</p>
-    <p>Cảm ơn bạn đã đăng ký tài khoản <strong>${SITE_NAME}</strong>. Vui lòng bấm vào nút bên dưới để xác thực địa chỉ email của bạn:</p>
-    <p style="text-align:center; margin: 32px 0;">
-      <a href="${verifyUrl}" style="background:#1d7a6e;color:#ffffff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:600;display:inline-block;">Xác thực email</a>
-    </p>
-    <p style="font-size:13px;color:#666;">Liên kết có hiệu lực trong 24 giờ. Nếu bạn không tạo tài khoản này, vui lòng bỏ qua email này.</p>
-  `);
-
-  return { subject, text, html };
-}
-
-export function buildPasswordResetEmail(displayName: string, resetUrl: string) {
-  const subject = `Đặt lại mật khẩu — ${SITE_NAME}`;
-  const text = `Xin chào ${displayName},
-
-Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản ${SITE_NAME} của bạn. Bấm vào liên kết sau để đặt mật khẩu mới:
-
-${resetUrl}
-
-Liên kết có hiệu lực trong 1 giờ. Nếu bạn không yêu cầu đặt lại mật khẩu, vui lòng bỏ qua email này — mật khẩu hiện tại của bạn vẫn an toàn.`;
-
-  const html = emailLayout(`
-    <p>Xin chào <strong>${escapeHtml(displayName)}</strong>,</p>
-    <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản <strong>${SITE_NAME}</strong> của bạn. Bấm vào nút bên dưới để đặt mật khẩu mới:</p>
-    <p style="text-align:center; margin: 32px 0;">
-      <a href="${resetUrl}" style="background:#1d7a6e;color:#ffffff;padding:12px 24px;border-radius:4px;text-decoration:none;font-weight:600;display:inline-block;">Đặt lại mật khẩu</a>
-    </p>
-    <p style="font-size:13px;color:#666;">Liên kết có hiệu lực trong 1 giờ. Nếu bạn không yêu cầu, vui lòng bỏ qua email này — mật khẩu hiện tại vẫn an toàn.</p>
-  `);
-
-  return { subject, text, html };
 }
 
 export function buildSupportTicketCreatedEmail(

@@ -14,10 +14,6 @@ class InvalidCredentialsError extends CredentialsSignin {
   code = "invalid_credentials";
 }
 
-class EmailNotVerifiedError extends CredentialsSignin {
-  code = "email_not_verified";
-}
-
 class AccountSuspendedError extends CredentialsSignin {
   code = "account_suspended";
 }
@@ -89,10 +85,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
         if (!passwordMatches) {
           throw new InvalidCredentialsError();
-        }
-
-        if (!user.emailVerifiedAt) {
-          throw new EmailNotVerifiedError();
         }
 
         if (!user.isActive) {
