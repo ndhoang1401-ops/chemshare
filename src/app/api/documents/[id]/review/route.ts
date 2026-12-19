@@ -45,6 +45,8 @@ export async function POST(
     }
 
     const { status, note } = parsed.data;
+    const checklist =
+      parsed.data.status === "APPROVED" ? parsed.data.checklist : undefined;
 
     const notificationContent =
       status === "APPROVED"
@@ -64,6 +66,7 @@ export async function POST(
           moderatorId: session.user.id,
           status,
           note: note || null,
+          checklist: checklist ?? undefined,
         },
       });
       await tx.notification.create({
@@ -104,7 +107,10 @@ export async function POST(
       action: status === "APPROVED" ? "document.approve" : "document.reject",
       targetType: "document",
       targetId: document.id,
-      metadata: note ? { note } : undefined,
+      metadata: {
+        ...(note ? { note } : {}),
+        ...(checklist ? { checklist } : {}),
+      },
     });
 
     revalidateTag("documents", "max");

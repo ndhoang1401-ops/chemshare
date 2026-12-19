@@ -93,6 +93,14 @@ enum ReportStatus {
   @@map("report_status")
 }
 
+enum DocumentSourceType {
+  SELF_CREATED
+  LICENSED_SOURCE
+  OTHER
+
+  @@map("document_source_type")
+}
+
 // ─────────────────────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────────────────────
@@ -168,7 +176,13 @@ model Document {
   fileType   String  @map("file_type")
   /// Dung lượng file tính theo byte
   fileSize   Int     @map("file_size")
+  /// Băm SHA-256 của nội dung tệp để cảnh báo trùng lặp khi kiểm duyệt
+  fileHash   String? @map("file_hash")
   previewUrl String? @map("preview_url")
+
+  sourceType           DocumentSourceType? @map("source_type")
+  sourceDetail         String?             @map("source_detail") @db.VarChar(500)
+  copyrightConfirmedAt DateTime?           @map("copyright_confirmed_at")
 
   status        DocumentStatus @default(PENDING)
   isPublic      Boolean        @default(true) @map("is_public")
@@ -192,6 +206,7 @@ model Document {
   @@index([status, createdAt])
   @@index([status, downloadCount])
   @@index([status, categoryId, grade])
+  @@index([fileHash])
   @@map("documents")
 }
 
@@ -204,6 +219,8 @@ model Review {
   status      ReviewStatus
   /// Lý do từ chối (bắt buộc khi status = REJECTED, kiểm tra ở tầng ứng dụng)
   note        String?      @db.Text
+  /// Kết quả checklist 5 tiêu chí bắt buộc khi APPROVED
+  checklist   Json?
   reviewedAt  DateTime     @default(now()) @map("reviewed_at")
 
   @@index([documentId])

@@ -52,3 +52,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: Migration chưa áp lên PostgreSQL do chưa có DB local test/e2e.
 - Quyết định tiếp theo: Commit Nhiệm vụ 3, chuyển sang Nhiệm vụ 4 (checklist kiểm duyệt, bản quyền, phát hiện trùng lặp bằng SHA-256).
 - Tệp bằng chứng: `docs/DECISIONS.md`, `prisma/migrations/20261219160000_thcs_safety_and_reports/migration.sql`.
+
+- Ngày giờ: 2026-12-19 19:57 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 4 (checklist kiểm duyệt 5 mục, khai báo nguồn/bản quyền khi upload, cảnh báo trùng tệp SHA-256, tài liệu checklist cho giáo viên).
+- Việc đã làm: Cập nhật schema và viết migration `20261219161500_thcs_moderation_copyright_hash` (chưa áp DB). Cập nhật validator, API upload (tính SHA-256 + lưu nguồn/bản quyền), form upload (sửa placeholder lớp 11 thành KHTN 8, thêm hộp quy tắc an toàn và cam kết quyền sử dụng). Cập nhật `/admin/approvals` và `ApprovalActionRow` bắt buộc tích đủ 5 mục trước khi duyệt, hiển thị cảnh báo trùng SHA-256, lưu checklist vào `reviews` và `activity_logs`. Viết `docs/KIEM_DUYET_CHECKLIST.md` và `tests/moderation-checklist.test.ts`.
+- Kết quả: Chờ kiểm chứng `prisma generate`, lint, unit test và build.
+- Lỗi/vướng mắc: Migration chưa áp lên PostgreSQL do máy chưa cài DB local.
+- Quyết định tiếp theo: Commit Nhiệm vụ 4, chuyển sang Nhiệm vụ 5 (lỗi hiển thị lượt xem/tải, tiêu đề lặp/ghép, cờ tài liệu mẫu).
+- Tệp bằng chứng: `docs/KIEM_DUYET_CHECKLIST.md`, `prisma/migrations/20261219161500_thcs_moderation_copyright_hash/migration.sql`.

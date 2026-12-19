@@ -7,13 +7,13 @@ import {
   type PendingDocument,
 } from "@/components/admin/approval-action-row";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Hàng chờ phê duyệt",
 };
 
 export default async function ApprovalsPage() {
-  // Layout (admin) đã kiểm tra vai trò, nhưng vẫn cần session để không
-  // truy vấn thừa nếu vì lý do gì đó chạy tới đây mà chưa có session.
   const session = await auth();
   if (!session?.user) return null;
 
@@ -26,6 +26,28 @@ export default async function ApprovalsPage() {
     },
   });
 
+  const hashes = [
+    ...new Set(
+      pending
+        .map((doc) => doc.fileHash)
+        .filter((hash): hash is string => Boolean(hash)),
+    ),
+  ];
+
+  const potentialDuplicates =
+    hashes.length > 0
+      ? await prisma.document.findMany({
+          where: { fileHash: { in: hashes } },
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            status: true,
+            fileHash: true,
+          },
+        })
+      : [];
+
   const documents: PendingDocument[] = await Promise.all(
     pending.map(async (doc) => ({
       id: doc.id,
@@ -36,10 +58,21 @@ export default async function ApprovalsPage() {
       grade: doc.grade,
       fileName: doc.fileName,
       fileSize: doc.fileSize,
+      fileHash: doc.fileHash,
+      sourceType: doc.sourceType,
+      sourceDetail: doc.sourceDetail,
+      copyrightConfirmedAt: doc.copyrightConfirmedAt?.toISOString() ?? null,
       createdAt: doc.createdAt.toISOString(),
       category: doc.category,
       uploader: doc.uploader,
       previewHref: await getDownloadUrl(doc.fileUrl),
+      duplicates: doc.fileHash
+        ? potentialDuplicates
+            .filter(
+              (match) => match.fileHash === doc.fileHash && match.id !== doc.id,
+            )
+            .map(({ id, title, slug, status }) => ({ id, title, slug, status }))
+        : [],
     })),
   );
 
@@ -51,7 +84,7 @@ export default async function ApprovalsPage() {
       <p className="text-ink-soft mb-8 text-sm">
         {documents.length === 0
           ? "Không có tài liệu nào đang chờ duyệt."
-          : `${documents.length} tài liệu đang chờ duyệt.`}
+          : `${documents.length} tài liệu đang chờ duyệt. Phải tích đủ checklist 5 tiêu chí trước khi phê duyệt.`}
       </p>
 
       {documents.length > 0 && (

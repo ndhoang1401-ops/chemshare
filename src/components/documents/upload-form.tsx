@@ -10,6 +10,10 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, FormBanner } from "@/components/ui/form-message";
 import { GRADE_LABELS } from "@/lib/constants";
+import {
+  DOCUMENT_SOURCE_LABELS,
+  DOCUMENT_SOURCE_VALUES,
+} from "@/lib/validators/document";
 
 interface CategoryOption {
   id: string;
@@ -27,6 +31,9 @@ interface FieldErrors {
   categoryId?: string[];
   grade?: string[];
   author?: string[];
+  sourceType?: string[];
+  sourceDetail?: string[];
+  copyrightConfirmed?: string[];
 }
 
 const MAX_SIZE_MB_HINT = 25;
@@ -177,7 +184,7 @@ export function UploadForm({ categories }: UploadFormProps) {
         <Input
           id="keywords"
           name="keywords"
-          placeholder="hữu cơ, ancol, lớp 11"
+          placeholder="axit, bazơ, KHTN 8"
         />
         <FieldError>{fieldErrors.keywords?.[0]}</FieldError>
       </div>
@@ -186,6 +193,73 @@ export function UploadForm({ categories }: UploadFormProps) {
         <Label htmlFor="author">Tác giả (không bắt buộc)</Label>
         <Input id="author" name="author" maxLength={120} />
         <FieldError>{fieldErrors.author?.[0]}</FieldError>
+      </div>
+
+      <div className="border-line bg-paper space-y-3 rounded-[var(--radius-tile)] border p-4">
+        <div>
+          <h2 className="text-ink text-sm font-semibold">
+            Nguồn gốc, bản quyền và an toàn nội dung
+          </h2>
+          <p className="text-ink-soft mt-1 text-xs leading-relaxed">
+            Chỉ đăng tài liệu phù hợp THCS (lớp 6–9). Nghiêm cấm hướng dẫn thí
+            nghiệm nguy hiểm, điều chế chất độc/dễ nổ, vi phạm bản quyền hoặc
+            đăng thông tin cá nhân nhạy cảm.
+          </p>
+        </div>
+
+        <div>
+          <Label htmlFor="sourceType">Nguồn gốc tài liệu</Label>
+          <Select id="sourceType" name="sourceType" required defaultValue="">
+            <option value="" disabled>
+              Chọn nguồn gốc...
+            </option>
+            {DOCUMENT_SOURCE_VALUES.map((value) => (
+              <option key={value} value={value}>
+                {DOCUMENT_SOURCE_LABELS[value]}
+              </option>
+            ))}
+          </Select>
+          <FieldError>{fieldErrors.sourceType?.[0]}</FieldError>
+        </div>
+
+        <div>
+          <Label htmlFor="sourceDetail">
+            Chi tiết nguồn / giấy phép (bắt buộc nếu không phải tự soạn)
+          </Label>
+          <Input
+            id="sourceDetail"
+            name="sourceDetail"
+            maxLength={500}
+            placeholder="Ví dụ: Đề cương tổ Hóa trường THCS ..., có phép chia sẻ"
+          />
+          <FieldError>{fieldErrors.sourceDetail?.[0]}</FieldError>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed">
+          <input
+            type="checkbox"
+            name="copyrightConfirmed"
+            value="true"
+            required
+            className="mt-0.5 size-4 accent-[var(--color-flame)]"
+          />
+          <span className="text-ink">
+            Tôi cam kết có quyền chia sẻ tài liệu này, tuân thủ{" "}
+            <Link href="/terms" target="_blank" className="text-flame underline">
+              Điều khoản sử dụng
+            </Link>{" "}
+            và{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-flame underline"
+            >
+              Chính sách quyền riêng tư
+            </Link>
+            , đồng thời tài liệu không chứa hướng dẫn thí nghiệm nguy hiểm.
+          </span>
+        </label>
+        <FieldError>{fieldErrors.copyrightConfirmed?.[0]}</FieldError>
       </div>
 
       <div>

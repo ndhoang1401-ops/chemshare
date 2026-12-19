@@ -69,6 +69,22 @@ dấu rõ, không xem là kết quả nghiên cứu.
   động. Migration `20261219160000_thcs_safety_and_reports` chỉ viết sẵn, chưa
   áp lên bất kỳ DB thật nào.
 
+## 2026-12-19 — Kiểm duyệt, bản quyền và phát hiện trùng lặp (Nhiệm vụ 4)
+
+- **Khai báo nguồn gốc và cam kết bản quyền**: Bổ sung `source_type`
+  (`SELF_CREATED` / `LICENSED_SOURCE` / `OTHER`), `source_detail` (bắt buộc nếu
+  không phải tự soạn) và `copyright_confirmed_at`.
+- **Checklist bắt buộc 5 tiêu chí khi Phê duyệt**: Ép kiểm tra cả phía client
+  và server (`approvalChecklistSchema`); lưu kết quả vào `reviews.checklist` và
+  `activity_logs.metadata`. Từ chối vẫn bắt buộc ghi lý do (tối thiểu 5 ký tự).
+- **Phát hiện trùng lặp bằng SHA-256 (`documents.file_hash`)**: Dùng module
+  `node:crypto` sẵn có để băm toàn bộ buffer khi upload (chi phí CPU thấp, không
+  cần thư viện ngoài). Thay vì tự động chặn upload (có thể nhầm khi giáo viên
+  gửi lại phiên bản sau khi sửa mô tả), hệ thống **cảnh báo trực quan** cho
+  Moderator trên `/admin/approvals` nếu có tài liệu khác cùng SHA-256.
+  Migration `20261219161500_thcs_moderation_copyright_hash` chỉ viết sẵn, chưa
+  áp lên DB thật.
+
 ## 2026-12-19 — Tài liệu báo cáo
 
 - Không sửa đè hai báo cáo IIIa/IIIb gốc.

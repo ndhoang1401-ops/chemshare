@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { fileTypeFromBuffer } from "file-type";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
@@ -66,6 +66,9 @@ export async function POST(request: Request) {
     categoryId: formData.get("categoryId"),
     grade: formData.get("grade"),
     author: formData.get("author"),
+    sourceType: formData.get("sourceType"),
+    sourceDetail: formData.get("sourceDetail"),
+    copyrightConfirmed: formData.get("copyrightConfirmed"),
   });
 
   if (!parsed.success) {
@@ -135,6 +138,7 @@ export async function POST(request: Request) {
   const storageId = randomBytes(12).toString("hex");
   const extension = EXTENSION_BY_MIME[detected.mime] ?? detected.ext;
   const storageKey = `documents/${storageId}/${sanitizeBaseName(file.name)}.${extension}`;
+  const fileHash = createHash("sha256").update(buffer).digest("hex");
 
   try {
     await uploadFile(storageKey, buffer, detected.mime);
@@ -153,6 +157,10 @@ export async function POST(request: Request) {
         fileName: file.name,
         fileType: detected.mime,
         fileSize: buffer.length,
+        fileHash,
+        sourceType: parsed.data.sourceType,
+        sourceDetail: parsed.data.sourceDetail || null,
+        copyrightConfirmedAt: new Date(),
         status: "PENDING",
       },
       select: { id: true, slug: true, title: true },
