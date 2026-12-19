@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import type { Grade } from "@prisma/client";
 import { unstable_cache } from "next/cache";
+import { foldVietnameseDiacritics } from "@/lib/search-normalize";
 
 export interface SearchOptions {
   q?: string;
@@ -67,13 +68,24 @@ async function executeSearchDocuments({
 
   if (trimmedQuery) {
     const start = (page - 1) * SEARCH_PAGE_SIZE;
+    const foldedQuery = foldVietnameseDiacritics(trimmedQuery);
+    const foldedVector = Prisma.sql`to_tsvector(
+      'simple',
+      public.fold_vn(title) || ' ' ||
+      public.fold_vn(coalesce(description, '')) || ' ' ||
+      public.fold_vn(coalesce(author, '')) || ' ' ||
+      public.fold_vn(array_to_string(keywords, ' '))
+    )`;
     const filters = Prisma.sql`
       status = 'APPROVED'
       AND is_public = true
       AND category_id IN (SELECT id FROM categories WHERE is_public = true)
       ${category ? Prisma.sql`AND category_id = ${category.id}` : Prisma.empty}
       ${grade ? Prisma.sql`AND grade = ${grade}` : Prisma.empty}
-      AND search_vector @@ websearch_to_tsquery('simple', ${trimmedQuery})
+      AND (
+        search_vector @@ websearch_to_tsquery('simple', ${trimmedQuery})
+        OR ${foldedVector} @@ websearch_to_tsquery('simple', ${foldedQuery})
+      )
     `;
 
     const [countResult, ranked] = await Promise.all([
@@ -86,9 +98,9 @@ async function executeSearchDocuments({
         SELECT id
         FROM documents
         WHERE ${filters}
-        ORDER BY ts_rank(
-          search_vector,
-          websearch_to_tsquery('simple', ${trimmedQuery})
+        ORDER BY (
+          ts_rank(search_vector, websearch_to_tsquery('simple', ${trimmedQuery})) * 2 +
+          ts_rank(${foldedVector}, websearch_to_tsquery('simple', ${foldedQuery}))
         ) DESC, created_at DESC
         LIMIT ${SEARCH_PAGE_SIZE}
         OFFSET ${start}
@@ -144,6 +156,6 @@ async function executeSearchDocuments({
 
 export const searchDocuments = unstable_cache(
   executeSearchDocuments,
-  ["search-documents-thcs-v2"],
+  ["search-documents-thcs-v3-folded"],
   { revalidate: 60, tags: ["documents", "search"] },
 );

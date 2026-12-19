@@ -85,6 +85,13 @@ dấu rõ, không xem là kết quả nghiên cứu.
   Migration `20261219161500_thcs_moderation_copyright_hash` chỉ viết sẵn, chưa
   áp lên DB thật.
 
+## 2026-12-19 — Tìm kiếm tiếng Việt không dấu (Nhiệm vụ 7)
+
+- Chọn giải pháp **hàm SQL `public.fold_vn(text)` thuần `translate()` (IMMUTABLE) + chỉ mục GIN phụ trợ** kết hợp với `foldVietnameseDiacritics()` phía TypeScript (`src/lib/search-normalize.ts`).
+- Lý do chọn thay vì extension `unaccent`: không phụ thuộc quyền superuser cài extension trên Neon/PostgreSQL local, đảm bảo `IMMUTABLE` nên dùng trực tiếp được trong chỉ mục GIN.
+- Vẫn giữ `search_vector` có dấu với trọng số ×2 để ưu tiên kết quả khớp chính xác dấu trước kết quả khớp không dấu.
+- Điều kiện `status = 'APPROVED' AND is_public = true AND category_id IN (SELECT id FROM categories WHERE is_public = true)` luôn nằm ở câu lệnh `WHERE` gốc, chặn tuyệt đối tài liệu chờ duyệt/bị ẩn lọt vào kết quả.
+
 ## 2026-12-19 — Tài liệu báo cáo
 
 - Không sửa đè hai báo cáo IIIa/IIIb gốc.

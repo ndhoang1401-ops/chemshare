@@ -79,3 +79,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: `E2E_DATABASE_URL` chưa có; kết quả E2E ghi `[CẦN SỐ LIỆU THẬT]`.
 - Quyết định tiếp theo: Commit Nhiệm vụ 6, chuyển sang P1 (Nhiệm vụ 7: tìm kiếm tiếng Việt không dấu).
 - Tệp bằng chứng: `docs/evidence/test-summary-20261219.md`, `docs/evidence/test-setup-windows.md`.
+
+- Ngày giờ: 2026-12-19 20:06 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 7 (hỗ trợ tìm kiếm tiếng Việt không dấu tương thích Neon, bộ truy vấn thử và script đánh giá).
+- Việc đã làm: Tạo `src/lib/search-normalize.ts`, migration `20261219164500_thcs_search_diacritic_insensitive` (`public.fold_vn` + GIN index), cập nhật `src/lib/search.ts` kết hợp khớp có dấu (×2) và không dấu, giữ bộ lọc chặn `PENDING`/ẩn. Tạo `docs/evidence/search-queries.json` (34 truy vấn thử nghiệm), `scripts/eval-search.mjs` và `tests/search-normalize.test.ts`.
+- Kết quả: Đã chạy `node scripts/eval-search.mjs` (đánh giá mô phỏng logic token, ghi rõ chưa chạy trên PostgreSQL thật -> `[CẦN SỐ LIỆU THẬT]` cho DB). Chờ kiểm chứng lint và unit test.
+- Lỗi/vướng mắc: Chưa áp migration lên PostgreSQL local do chưa cài `psql`/Docker.
+- Quyết định tiếp theo: Commit Nhiệm vụ 7, chuyển sang Nhiệm vụ 8 (rà soát bảo mật OWASP, tùy chọn rate limit PostgreSQL).
+- Tệp bằng chứng: `docs/evidence/search-queries.json`, `docs/evidence/search-eval-20261219.md`.

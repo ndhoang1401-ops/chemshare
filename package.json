@@ -13,7 +13,7 @@
     "deploy:cloudflare": "prisma migrate deploy && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "lint": "eslint",
-    "test:unit": "tsx --test tests/support-ticket-token.test.ts tests/chemistry-tools.test.ts tests/password.test.ts tests/email-delivery.test.ts tests/rate-limit.test.ts tests/reward-eligibility.test.ts tests/document-access.test.ts tests/contribution-rewards.test.ts tests/quiz.test.ts tests/recommendations.test.ts tests/safety-features.test.ts tests/moderation-checklist.test.ts",
+    "test:unit": "tsx --test tests/support-ticket-token.test.ts tests/chemistry-tools.test.ts tests/password.test.ts tests/email-delivery.test.ts tests/rate-limit.test.ts tests/reward-eligibility.test.ts tests/document-access.test.ts tests/contribution-rewards.test.ts tests/quiz.test.ts tests/recommendations.test.ts tests/safety-features.test.ts tests/moderation-checklist.test.ts tests/search-normalize.test.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
