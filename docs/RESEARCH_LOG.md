@@ -106,3 +106,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: Thiếu `k6`/`autocannon`, `pg_dump`/`pg_restore` và PostgreSQL local nên hiệu năng và diễn tập sao lưu đều ghi `[CẦN SỐ LIỆU THẬT]`.
 - Quyết định tiếp theo: Commit riêng Nhiệm vụ 8, 9, 10, 11 rồi hoàn tất P2 (Nhiệm vụ 12–15: báo cáo v2, so sánh giải pháp, poster/thuyết trình/phỏng vấn, `HANDOVER.md`).
 - Tệp bằng chứng: `docs/evidence/perf-results.md`, `docs/evidence/backup-restore-20261219.md`, `docs/RUNBOOK_PHUC_HOI.md`, `docs/pilot/`.
+
+- Ngày giờ: 2026-12-19 20:14 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành P2 (Nhiệm vụ 12–15: báo cáo v2, so sánh giải pháp, bộ poster/thuyết trình/phỏng vấn, bàn giao `HANDOVER.md`).
+- Việc đã làm: Tạo `docs/report/BAO_CAO_IIIa_v2.md`, `BAO_CAO_IIIb_v2.md`, `CHECKLIST_20_TIEU_CHI.md`, `SO_SANH_GIAI_PHAP.md`; tạo `docs/present/` (`POSTER_NOI_DUNG.md`, `THUYET_TRINH_3P_5P.md`, `GIAI_THICH_1_PHUT.md`, `NGAN_HANG_CAU_HOI_PHONG_VAN.md` 60 câu); tạo `docs/HANDOVER.md`. Không ghi đè báo cáo gốc IIIa/IIIb; mọi số liệu thiếu ghi `[CẦN SỐ LIỆU THẬT]`.
+- Kết quả: Chờ xác nhận lint + unit cuối cùng và commit từng nhiệm vụ P2.
+- Lỗi/vướng mắc: Không có bản gốc IIIa/IIIb `.docx` trong repo nên xuất bản Markdown sạch để chủ dự án dán vào mẫu chính thức.
+- Quyết định tiếp theo: Bàn giao nhánh `feature/thcs-upgrade`; không push production, không merge nhánh chính.
+- Tệp bằng chứng: `docs/HANDOVER.md`, `docs/report/`, `docs/present/`.
