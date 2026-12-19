@@ -13,6 +13,7 @@ import { getLocale } from "@/lib/i18n-server";
 import {
   LayoutDashboard,
   ClipboardCheck,
+  Flag,
   FileText,
   BarChart3,
   Users,
@@ -85,6 +86,11 @@ export default async function AdminLayout({
               href="/admin/approvals"
               label={copy.approvals}
               icon={<ClipboardCheck className="h-3.5 w-3.5" />}
+            />
+            <NavLink
+              href="/admin/reports"
+              label={copy.reports}
+              icon={<Flag className="h-3.5 w-3.5" />}
             />
             <NavLink
               href="/admin/documents"

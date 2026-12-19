@@ -43,3 +43,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: `generate:legal-pdf` và `generate:user-guide-pdf` báo thiếu `chromium_headless_shell-1259` trong cache Playwright local (máy có bản 1248/1255). Chưa cập nhật lại file PDF nhị phân trong `public/`.
 - Quyết định tiếp theo: Commit Nhiệm vụ 2 sau khi lint/unit/build đạt, sau đó chuyển ngay sang Nhiệm vụ 3 (an toàn học sinh THCS).
 - Tệp bằng chứng: `docs/evidence/thcs-hidden-content.md`, `public/images/user-guide-banner.svg`.
+
+- Ngày giờ: 2026-12-19 19:54 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 3 (an toàn cho học sinh THCS: tắt chat 1–1 mặc định, hồ sơ tối thiểu, đồng ý phụ huynh/điều khoản, trang `/terms` và `/privacy`, báo cáo nội dung).
+- Việc đã làm: Tạo `src/lib/features.ts` với `CHAT_ENABLED` mặc định tắt; chặn 4 API `/api/messages/**` và `/messages`, ẩn menu/nút chat. Cập nhật đăng ký cho phép biệt danh và bắt buộc tích đồng ý điều khoản + phụ huynh/giáo viên (lưu timestamp `terms_accepted_at`, `parental_consent_confirmed_at`). Viết trang `/terms`, `/privacy` và gắn ở footer/form đăng ký. Thêm model `ContentReport`, migration `20261219160000_thcs_safety_and_reports` (chưa áp DB), nút báo cáo trên trang tài liệu và trang xử lý `/admin/reports`.
+- Kết quả: Chờ kiểm chứng lint, unit test (thêm `safety-features.test.ts`), và `next build` sau khi chạy `prisma generate`.
+- Lỗi/vướng mắc: Migration chưa áp lên PostgreSQL do chưa có DB local test/e2e.
+- Quyết định tiếp theo: Commit Nhiệm vụ 3, chuyển sang Nhiệm vụ 4 (checklist kiểm duyệt, bản quyền, phát hiện trùng lặp bằng SHA-256).
+- Tệp bằng chứng: `docs/DECISIONS.md`, `prisma/migrations/20261219160000_thcs_safety_and_reports/migration.sql`.

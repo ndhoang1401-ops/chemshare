@@ -3,8 +3,15 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { createConversationSchema } from "@/lib/validators/messages";
+import { isChatEnabled } from "@/lib/features";
 
 export async function POST(request: Request) {
+  if (!isChatEnabled()) {
+    return NextResponse.json(
+      { error: "chat_disabled", message: "Tính năng nhắn tin đang tạm tắt." },
+      { status: 403 },
+    );
+  }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

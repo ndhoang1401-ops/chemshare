@@ -13,6 +13,7 @@ import { DocumentCard } from "@/components/documents/document-card";
 import { DownloadButton } from "@/components/documents/download-button";
 import { DocumentQuiz } from "@/components/documents/document-quiz";
 import { QuizManager } from "@/components/documents/quiz-manager";
+import { ReportDocumentButton } from "@/components/documents/report-document-button";
 import { getRecommendedDocuments } from "@/lib/recommendations";
 
 interface DocumentPageProps {
@@ -227,6 +228,16 @@ export default async function DocumentDetailPage({
           />
         </div>
       </div>
+
+      {document.status === "APPROVED" && document.isPublic && (
+        <div className="mt-3">
+          <ReportDocumentButton
+            documentId={document.id}
+            isAuthenticated={!!session?.user}
+            callbackUrl={`/documents/${document.slug}`}
+          />
+        </div>
+      )}
 
       {isPdf && previewUrl && (
         <div className="mt-6">

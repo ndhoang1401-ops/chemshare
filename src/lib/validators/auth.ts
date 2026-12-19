@@ -29,6 +29,13 @@ export const registerSchema = z
       error: "Vui lòng nhập lại mật khẩu hộp thư",
     }),
     displayName,
+    acceptTerms: z.literal(true, {
+      error: "Bạn cần đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư",
+    }),
+    confirmParentalConsent: z.literal(true, {
+      error:
+        "Vui lòng xác nhận đã có sự đồng ý của phụ huynh/giáo viên theo quy định của nhà trường",
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Mật khẩu nhập lại không khớp",

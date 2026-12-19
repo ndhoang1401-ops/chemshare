@@ -74,6 +74,25 @@ enum SupportTicketStatus {
   @@map("support_ticket_status")
 }
 
+enum ReportReason {
+  WRONG_CONTENT
+  INAPPROPRIATE
+  DANGEROUS_EXPERIMENT
+  COPYRIGHT
+  PERSONAL_DATA
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+
+  @@map("report_status")
+}
+
 // ─────────────────────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────────────────────
@@ -88,9 +107,11 @@ model User {
   role         Role     @default(USER)
   /// Khóa tài khoản (Giai đoạn 9 — Quản lý người dùng). Tài khoản bị khóa
   /// không đăng nhập được (kiểm tra trong authorize() ở src/auth.ts).
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  isActive                   Boolean   @default(true) @map("is_active")
+  termsAcceptedAt            DateTime? @map("terms_accepted_at")
+  parentalConsentConfirmedAt DateTime? @map("parental_consent_confirmed_at")
+  createdAt                  DateTime  @default(now()) @map("created_at")
+  updatedAt                  DateTime  @updatedAt @map("updated_at")
 
   documents            Document[]           @relation("UploadedDocuments")
   reviews              Review[]             @relation("ModeratorReviews")
@@ -104,6 +125,8 @@ model User {
   supportReplies       SupportTicketReply[]
   quizAttempts         QuizAttempt[]
   rewardEvents         RewardEvent[]
+  submittedReports     ContentReport[]      @relation("ReporterReports")
+  handledReports       ContentReport[]      @relation("HandledReports")
 
   @@index([role])
   @@map("users")
@@ -159,6 +182,7 @@ model Document {
   downloads     Download[]
   quizQuestions QuizQuestion[]
   quizAttempts  QuizAttempt[]
+  reports       ContentReport[]
 
   @@index([status])
   @@index([categoryId])
@@ -383,4 +407,26 @@ model ActivityLog {
   @@index([action])
   @@index([createdAt])
   @@map("activity_logs")
+}
+
+/// Báo cáo nội dung vi phạm từ học sinh/giáo viên THCS.
+model ContentReport {
+  id             String       @id @default(cuid())
+  documentId     String       @map("document_id")
+  document       Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  reporterId     String       @map("reporter_id")
+  reporter       User         @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reason         ReportReason
+  details        String?      @db.VarChar(1000)
+  status         ReportStatus @default(OPEN)
+  resolutionNote String?      @map("resolution_note") @db.VarChar(1000)
+  handledById    String?      @map("handled_by_id")
+  handledBy      User?        @relation("HandledReports", fields: [handledById], references: [id], onDelete: SetNull)
+  handledAt      DateTime?    @map("handled_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([documentId])
+  @@index([reporterId])
+  @@map("content_reports")
 }

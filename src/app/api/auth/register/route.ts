@@ -54,12 +54,15 @@ export async function POST(request: Request) {
       hashPassword(password),
       hashPassword(mailboxPassword),
     ]);
+    const consentAt = new Date();
 
     await prisma.user.create({
       data: {
         email,
         passwordHash,
         displayName,
+        termsAcceptedAt: consentAt,
+        parentalConsentConfirmedAt: consentAt,
         internalMailbox: { create: { passwordHash: mailboxPasswordHash } },
       },
     });

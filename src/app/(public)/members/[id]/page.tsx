@@ -16,6 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { DocumentCard } from "@/components/documents/document-card";
 import { DirectMessageButton } from "@/components/messages/direct-message-button";
 import { getBadges } from "@/lib/reward-policy";
+import { isChatEnabled } from "@/lib/features";
 
 interface MemberPageProps {
   params: Promise<{ id: string }>;
@@ -120,7 +121,8 @@ export default async function MemberPage({ params }: MemberPageProps) {
             </span>
           </div>
         </div>
-        {!isOwnProfile &&
+        {isChatEnabled() &&
+          !isOwnProfile &&
           (session?.user ? (
             <DirectMessageButton
               currentUserId={session.user.id}

@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { I18N } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n-server";
+import { isChatEnabled } from "@/lib/features";
 
 const REVIEWER_ROLES: string[] = [USER_ROLES.MODERATOR, USER_ROLES.ADMIN];
 
@@ -61,7 +62,7 @@ export default async function DashboardLayout({
           <nav className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto px-3 py-2 sm:px-6">
             <NavLink href="/profile" label={copy.profile} />
             <NavLink href="/upload" label={copy.upload} />
-            <MessagesNavLink />
+            {isChatEnabled() && <MessagesNavLink />}
             <NavLink href="/mail" label={copy.mailbox} />
             <NavLink
               href="/notifications"

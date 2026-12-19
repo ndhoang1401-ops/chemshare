@@ -19,6 +19,8 @@ interface RegisterFormState {
   confirmPassword: string;
   mailboxPassword: string;
   confirmMailboxPassword: string;
+  acceptTerms: boolean;
+  confirmParentalConsent: boolean;
 }
 
 interface FieldErrors {
@@ -28,6 +30,8 @@ interface FieldErrors {
   confirmPassword?: string[];
   mailboxPassword?: string[];
   confirmMailboxPassword?: string[];
+  acceptTerms?: string[];
+  confirmParentalConsent?: string[];
 }
 
 const initialForm: RegisterFormState = {
@@ -37,6 +41,8 @@ const initialForm: RegisterFormState = {
   confirmPassword: "",
   mailboxPassword: "",
   confirmMailboxPassword: "",
+  acceptTerms: false,
+  confirmParentalConsent: false,
 };
 
 export function RegisterForm() {
@@ -119,13 +125,18 @@ export function RegisterForm() {
       {formError && <FormBanner variant="error">{formError}</FormBanner>}
 
       <div>
-        <Label htmlFor="displayName">Tên hiển thị</Label>
+        <Label htmlFor="displayName">Tên hiển thị / biệt danh</Label>
         <Input
           id="displayName"
           required
+          placeholder="Ví dụ: HoaHoc8A hoặc MinhKhoa"
           value={form.displayName}
           onChange={update("displayName")}
         />
+        <p className="text-ink-soft mt-1 text-xs">
+          Bạn có thể dùng biệt danh, không bắt buộc dùng họ tên thật để bảo vệ
+          quyền riêng tư.
+        </p>
         <FieldError>{fieldErrors.displayName?.[0]}</FieldError>
       </div>
 
@@ -202,6 +213,60 @@ export function RegisterForm() {
           />
           <FieldError>{fieldErrors.confirmMailboxPassword?.[0]}</FieldError>
         </div>
+      </div>
+
+      <div className="border-line bg-paper space-y-3 rounded-[var(--radius-tile)] border p-4 text-xs leading-relaxed">
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={form.acceptTerms}
+            onChange={(event) =>
+              setForm((f) => ({ ...f, acceptTerms: event.target.checked }))
+            }
+            className="mt-0.5 size-4 accent-[var(--color-flame)]"
+            required
+          />
+          <span className="text-ink">
+            Tôi đồng ý với{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-flame underline"
+            >
+              Điều khoản sử dụng
+            </Link>{" "}
+            và{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="text-flame underline"
+            >
+              Chính sách quyền riêng tư
+            </Link>
+            .
+          </span>
+        </label>
+        <FieldError>{fieldErrors.acceptTerms?.[0]}</FieldError>
+
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={form.confirmParentalConsent}
+            onChange={(event) =>
+              setForm((f) => ({
+                ...f,
+                confirmParentalConsent: event.target.checked,
+              }))
+            }
+            className="mt-0.5 size-4 accent-[var(--color-flame)]"
+            required
+          />
+          <span className="text-ink">
+            Tôi xác nhận đã có sự đồng ý của phụ huynh/người giám hộ hoặc giáo
+            viên theo quy định của nhà trường khi sử dụng nền tảng này.
+          </span>
+        </label>
+        <FieldError>{fieldErrors.confirmParentalConsent?.[0]}</FieldError>
       </div>
 
       <Button type="submit" className="w-full" disabled={isPending}>

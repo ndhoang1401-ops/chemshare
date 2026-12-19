@@ -42,6 +42,33 @@ dấu rõ, không xem là kết quả nghiên cứu.
   chưa có đầu ra thật; mục chưa đo được phải ghi `[CẦN SỐ LIỆU THẬT]`.
 - Không ghi secrets hoặc connection string vào tài liệu, log hay commit.
 
+## 2026-12-19 — An toàn cho học sinh THCS (Nhiệm vụ 3)
+
+- **Tắt mặc định Chat 1–1 (`CHAT_ENABLED`)**: Vì đối tượng chính là học sinh
+  THCS (trẻ em/vị thành niên), tính năng nhắn tin trực tiếp 1–1 không có người
+  lớn giám sát tiềm ẩn rủi ro giao tiếp không phù hợp. Do đó code được giữ
+  nguyên nhưng tắt mặc định qua `src/lib/features.ts` (`isChatEnabled()`).
+  - Khi tắt: ẩn menu Tin nhắn ở dashboard, ẩn nút nhắn tin ở trang hồ sơ thành
+    viên, trang `/messages` hiển thị thông báo tạm tắt, tất cả endpoint
+    `/api/messages/**` trả `403 { error: "chat_disabled" }`.
+  - Cách bật lại có điều kiện: chỉ đặt `CHAT_ENABLED=true` khi nhà trường phê
+    duyệt quy trình giám sát, lọc từ khóa và xử lý vi phạm.
+- **Tối thiểu hóa dữ liệu cá nhân**: Hồ sơ công khai (`/members/[id]`) không
+  hiển thị email hay thông tin liên hệ. Form đăng ký khuyến khích dùng biệt
+  danh và chỉ lưu thời điểm xác nhận (`terms_accepted_at`,
+  `parental_consent_confirmed_at`), không thu thập thêm số điện thoại/địa chỉ/
+  ngày sinh.
+- **Điều khoản và quyền riêng tư (`/terms`, `/privacy`)**: Được viết bằng ngôn
+  ngữ dễ hiểu, gắn rõ cảnh báo "cần nhà trường/luật sư rà soát, chưa phải tư
+  vấn pháp lý" và liệt kê các văn bản cần đối chiếu (Nghị định 13/2023/NĐ-CP và
+  văn bản mới hơn nếu có, Luật Trẻ em 2016, Luật Sở hữu trí tuệ, Luật An ninh
+  mạng).
+- **Báo cáo nội dung**: Tạo bảng `content_reports` + API báo cáo và trang xử lý
+  `/admin/reports` cho Moderator/Admin; khi chọn "Tạm ẩn tài liệu", hệ thống
+  đặt `isPublic = false`, gửi thông báo cho người đăng và ghi nhật ký hoạt
+  động. Migration `20261219160000_thcs_safety_and_reports` chỉ viết sẵn, chưa
+  áp lên bất kỳ DB thật nào.
+
 ## 2026-12-19 — Tài liệu báo cáo
 
 - Không sửa đè hai báo cáo IIIa/IIIb gốc.

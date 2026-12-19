@@ -180,7 +180,7 @@ export default async function PublicLayout({
               Mở PDF: Giới thiệu dự án và tham khảo pháp lý
             </a>
           </p>
-          <p className="mt-2 text-xs">
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
               href="/huong-dan-su-dung-nguyen-to.pdf"
               target="_blank"
@@ -189,6 +189,12 @@ export default async function PublicLayout({
             >
               Mở PDF: Hướng dẫn sử dụng website
             </a>
+            <Link href="/terms" className="text-ink-soft hover:text-flame hover:underline">
+              Điều khoản sử dụng
+            </Link>
+            <Link href="/privacy" className="text-ink-soft hover:text-flame hover:underline">
+              Chính sách quyền riêng tư
+            </Link>
           </p>
         </div>
       </footer>

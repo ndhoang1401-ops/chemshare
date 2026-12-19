@@ -2,10 +2,17 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isChatEnabled } from "@/lib/features";
 
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function GET() {
+  if (!isChatEnabled()) {
+    return NextResponse.json(
+      { error: "chat_disabled", message: "Tính năng nhắn tin đang tạm tắt." },
+      { status: 403, headers: noStoreHeaders },
+    );
+  }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json(

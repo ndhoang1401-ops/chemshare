@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { sendMessageSchema } from "@/lib/validators/messages";
+import { isChatEnabled } from "@/lib/features";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -11,6 +12,12 @@ interface RouteContext {
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export async function GET(_request: Request, { params }: RouteContext) {
+  if (!isChatEnabled()) {
+    return NextResponse.json(
+      { error: "chat_disabled", message: "Tính năng nhắn tin đang tạm tắt." },
+      { status: 403, headers: noStoreHeaders },
+    );
+  }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json(
@@ -103,6 +110,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
+  if (!isChatEnabled()) {
+    return NextResponse.json(
+      { error: "chat_disabled", message: "Tính năng nhắn tin đang tạm tắt." },
+      { status: 403, headers: noStoreHeaders },
+    );
+  }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
