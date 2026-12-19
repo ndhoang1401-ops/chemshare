@@ -1,0 +1,147 @@
+Baseline: 2026-12-19
+Timestamp: 2026-12-19T08:15:35.688Z
+Branch: feature/thcs-upgrade
+Commit: 9d9edf3b68c7bb3a2e6286beab71d3361912e08a
+Node: v26.12.1
+npm: 11.20.0
+
+===== npm run lint =====
+
+> chemshare@0.1.0 lint
+> eslint
+
+
+Exit code: 0
+
+===== npm run test:unit =====
+
+> chemshare@0.1.0 test:unit
+> tsx --test tests/support-ticket-token.test.ts tests/chemistry-tools.test.ts tests/password.test.ts tests/email-delivery.test.ts tests/rate-limit.test.ts tests/reward-eligibility.test.ts tests/document-access.test.ts tests/contribution-rewards.test.ts tests/quiz.test.ts tests/recommendations.test.ts
+
+✔ compound search matches standard English names and common names (3.9734ms)
+✔ compound search still matches chemical formulas case-insensitively (2.2415ms)
+✔ periodic table includes complete records for all 118 elements (6.3846ms)
+✔ periodic reference data preserves known configurations and oxidation states (0.5822ms)
+✔ molar-mass calculations use updated CIAAW-based atomic weights (2.5312ms)
+✔ compound library names use English chemical nomenclature (0.4873ms)
+✔ badges unlock only at their contribution thresholds (4.7453ms)
+✔ approved documents are public (4.2252ms)
+✔ only the owner and reviewers can view documents before approval (0.501ms)
+✔ email fallback exposes private content only in development (238.8351ms)
+✔ new hashes verify and reject a different password (351.8043ms)
+✔ WASM verifier accepts existing native Argon2id hashes (132.9286ms)
+✔ scores a quiz from the same question snapshot and returns explanations (2.838ms)
+✔ rejects missing answers and selections outside each question's options (0.3269ms)
+✔ ignores client-supplied forwarding headers without trusted proxy config (74.2277ms)
+✔ uses the platform-provided Vercel client address, not x-forwarded-for (4.1543ms)
+✔ uses only a single configured trusted-proxy address (2.215ms)
+✔ ranks relevant material ahead of popularity-only fallback (6.7925ms)
+✔ uses user category history and excludes recommendations after the limit (2.3323ms)
+✔ only other regular members downloading approved documents count (1.995ms)
+✔ excludes pending documents, the uploader, and privileged roles (0.5413ms)
+✔ valid support tracking token resolves its ticket and expiry (3.4204ms)
+✔ rejects altered, expired, malformed, and oversized tracking tokens (0.8147ms)
+✔ support reply emails escape user-provided HTML (0.4858ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1071.6355
+
+Exit code: 0
+
+===== npm run build =====
+
+> chemshare@0.1.0 build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.production, .env
+✓ Running next.config.ts took 65ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1787ms
+  Running TypeScript ...
+  Finished TypeScript in 5.2s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/44) ...
+  Generating static pages using 11 workers (11/44)
+  Generating static pages using 11 workers (22/44)
+  Generating static pages using 11 workers (33/44)
+✓ Generating static pages using 11 workers (44/44) in 3.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /admin
+├ ƒ /admin/approvals
+├ ƒ /admin/categories
+├ ƒ /admin/documents
+├ ƒ /admin/logs
+├ ƒ /admin/stats
+├ ƒ /admin/support
+├ ƒ /admin/support/[id]
+├ ƒ /admin/users
+├ ƒ /api/admin/categories
+├ ƒ /api/admin/categories/[id]
+├ ƒ /api/admin/documents/[id]
+├ ƒ /api/admin/support-tickets/[id]
+├ ƒ /api/admin/users/[id]/active
+├ ƒ /api/admin/users/[id]/role
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/auth/register
+├ ƒ /api/documents
+├ ƒ /api/documents/[id]/download
+├ ƒ /api/documents/[id]/quiz
+├ ƒ /api/documents/[id]/quiz/manage
+├ ƒ /api/documents/[id]/review
+├ ƒ /api/files/[...key]
+├ ƒ /api/health
+├ ƒ /api/mailbox/contact-admin
+├ ƒ /api/mailbox/messages
+├ ƒ /api/mailbox/messages/[id]
+├ ƒ /api/mailbox/password
+├ ƒ /api/mailbox/session
+├ ƒ /api/mailbox/support/[token]
+├ ƒ /api/messages/conversations
+├ ƒ /api/messages/conversations/[id]/messages
+├ ƒ /api/messages/inbox
+├ ƒ /api/messages/unread-count
+├ ƒ /api/notifications/[id]/read
+├ ƒ /api/notifications/read-all
+├ ƒ /api/profile
+├ ƒ /api/profile/change-password
+├ ƒ /documents/[slug]
+├ ƒ /login
+├ ƒ /mail
+├ ƒ /mail/contact-admin
+├ ƒ /mail/login
+├ ƒ /mail/setup
+├ ƒ /mail/support/[token]
+├ ○ /manifest.webmanifest
+├ ƒ /members/[id]
+├ ƒ /messages
+├ ƒ /notifications
+├ ƒ /profile
+├ ƒ /register
+├ ƒ /search
+├ ƒ /tools
+├ ƒ /tools/concentration-converter
+├ ƒ /tools/equation-balancer
+├ ƒ /tools/formula-lookup
+├ ƒ /tools/molar-mass
+├ ƒ /tools/periodic-table
+└ ƒ /upload
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+Exit code: 0
