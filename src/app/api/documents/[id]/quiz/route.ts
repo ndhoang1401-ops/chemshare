@@ -20,9 +20,9 @@ export async function GET(
   const { id } = await params;
   const document = await prisma.document.findUnique({
     where: { id },
-    select: { id: true, status: true },
+    select: { id: true, status: true, isPublic: true },
   });
-  if (!document || document.status !== "APPROVED") {
+  if (!document || document.status !== "APPROVED" || !document.isPublic) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
@@ -78,9 +78,9 @@ export async function POST(
 
   const document = await prisma.document.findUnique({
     where: { id },
-    select: { id: true, status: true },
+    select: { id: true, status: true, isPublic: true },
   });
-  if (!document || document.status !== "APPROVED") {
+  if (!document || document.status !== "APPROVED" || !document.isPublic) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
   const questions = await prisma.quizQuestion.findMany({

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
+import { PROJECT_CONFIG, SITE_NAME } from "@/lib/constants";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker-register";
 import { getLocale } from "@/lib/i18n-server";
@@ -24,14 +24,31 @@ import "@fontsource/ibm-plex-mono/500.css";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    template: `%s · ${SITE_NAME}`,
-  },
-  description:
-    "Nền tảng chia sẻ tài liệu Hóa học dành cho học sinh, sinh viên, giáo viên và người tự học. Tài liệu được kiểm duyệt trước khi công khai.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const title = PROJECT_CONFIG.title[locale];
+  const description = PROJECT_CONFIG.description[locale];
+
+  return {
+    title: {
+      default: title,
+      template: `%s · ${SITE_NAME}`,
+    },
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: SITE_NAME,
+      locale: locale === "vi" ? "vi_VN" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,

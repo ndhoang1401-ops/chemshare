@@ -1,7 +1,8 @@
 # Nguyên Tố
 
-Nền tảng chia sẻ tài liệu Hóa học dành cho học sinh, sinh viên, giáo viên và
-người tự học. Tài liệu chỉ công khai sau khi được kiểm duyệt viên phê duyệt.
+Định vị, tên đề tài và đối tượng sử dụng được khai báo tập trung trong
+[`project.config.json`](./project.config.json). Tài liệu chỉ công khai sau khi
+được kiểm duyệt viên phê duyệt.
 
 > Dự án đã hoàn thành các giai đoạn nền tảng, xác thực, chia sẻ tài liệu,
 > công cụ Hóa học, cộng đồng và vận hành cơ bản. Xem [`ROADMAP.md`](./ROADMAP.md)

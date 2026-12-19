@@ -14,6 +14,7 @@ export interface CategoryRow {
   slug: string;
   tile: string;
   group: "GRADE" | "FIELD" | "RESOURCE";
+  isPublic: boolean;
   documentCount: number;
 }
 
@@ -59,7 +60,12 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
     });
   }
 
-  function handleUpdate(id: string, patch: Partial<CategoryRow>) {
+  function handleUpdate(
+    id: string,
+    patch: Partial<
+      Pick<CategoryRow, "name" | "tile" | "group" | "isPublic">
+    >,
+  ) {
     setRowError((e) => ({ ...e, [id]: "" }));
     startTransition(async () => {
       const res = await fetch(`/api/admin/categories/${id}`, {
@@ -186,9 +192,22 @@ export function CategoryManager({ categories }: { categories: CategoryRow[] }) {
                 <p className="text-ink text-sm">{category.name}</p>
                 <p className="text-ink-soft font-mono text-xs">
                   {category.slug} · {GROUP_LABELS[category.group]} ·{" "}
-                  {category.documentCount} tài liệu
+                  {category.documentCount} tài liệu ·{" "}
+                  {category.isPublic ? "Đang công khai" : "Đang ẩn"}
                 </p>
               </div>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() =>
+                  handleUpdate(category.id, {
+                    isPublic: !category.isPublic,
+                  })
+                }
+                className="text-flame text-xs hover:underline disabled:opacity-50"
+              >
+                {category.isPublic ? "Ẩn danh mục" : "Hiện danh mục"}
+              </button>
               <button
                 type="button"
                 onClick={() => setEditingId(category.id)}

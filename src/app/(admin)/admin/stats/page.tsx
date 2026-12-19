@@ -13,7 +13,11 @@ export default async function AdminStatsPage() {
   const [topDocuments, categoryStats, recentDownloads, totals] =
     await Promise.all([
       prisma.document.findMany({
-        where: { status: "APPROVED" },
+        where: {
+          status: "APPROVED",
+          isPublic: true,
+          category: { isPublic: true },
+        },
         orderBy: { downloadCount: "desc" },
         take: 10,
         select: {
@@ -25,13 +29,24 @@ export default async function AdminStatsPage() {
         },
       }),
       prisma.category.findMany({
+        where: { isPublic: true },
         select: {
           id: true,
           name: true,
-          documents: { select: { downloadCount: true } },
+          documents: {
+            where: { status: "APPROVED", isPublic: true },
+            select: { downloadCount: true },
+          },
         },
       }),
       prisma.download.findMany({
+        where: {
+          document: {
+            status: "APPROVED",
+            isPublic: true,
+            category: { isPublic: true },
+          },
+        },
         orderBy: { downloadedAt: "desc" },
         take: 20,
         include: {
@@ -40,7 +55,11 @@ export default async function AdminStatsPage() {
         },
       }),
       prisma.document.aggregate({
-        where: { status: "APPROVED" },
+        where: {
+          status: "APPROVED",
+          isPublic: true,
+          category: { isPublic: true },
+        },
         _sum: { downloadCount: true, viewCount: true },
       }),
     ]);

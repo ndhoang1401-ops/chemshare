@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-log";
 import { categorySchema } from "@/lib/validators/admin";
-import { USER_ROLES } from "@/lib/constants";
+import { isThcsCategorySlug, USER_ROLES } from "@/lib/constants";
 import { revalidateTag } from "next/cache";
 
 export async function PATCH(
@@ -19,7 +19,7 @@ export async function PATCH(
   const body = await request.json().catch(() => null);
   // Không cho đổi slug qua form sửa — slug đã có thể nằm trong URL đã
   // chia sẻ (vd. /search?category=...); chỉ cho sửa tên/ký hiệu/nhóm.
-  const parsed = categorySchema.omit({ slug: true }).safeParse(body);
+  const parsed = categorySchema.omit({ slug: true }).partial().safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -31,9 +31,51 @@ export async function PATCH(
   }
 
   try {
-    const category = await prisma.category.update({
-      where: { id },
-      data: parsed.data,
+    if (parsed.data.isPublic === true) {
+      const currentCategory = await prisma.category.findUnique({
+        where: { id },
+        select: { slug: true },
+      });
+      if (!currentCategory) {
+        return NextResponse.json({ error: "not_found" }, { status: 404 });
+      }
+      if (!isThcsCategorySlug(currentCategory.slug)) {
+        return NextResponse.json(
+          { error: "outside_thcs_scope" },
+          { status: 409 },
+        );
+      }
+    }
+
+    const { category, hiddenDocumentCount } = await prisma.$transaction(
+      async (tx) => {
+        const category = await tx.category.update({
+          where: { id },
+          data: parsed.data,
+        });
+        const hiddenDocuments =
+          parsed.data.isPublic === false
+            ? await tx.document.updateMany({
+                where: { categoryId: id, isPublic: true },
+                data: { isPublic: false },
+              })
+            : null;
+        return {
+          category,
+          hiddenDocumentCount: hiddenDocuments?.count ?? 0,
+        };
+      }
+    );
+    await logActivity({
+      userId: session.user.id,
+      action: "category.update",
+      targetType: "category",
+      targetId: id,
+      metadata: {
+        name: category.name,
+        isPublic: category.isPublic,
+        hiddenDocumentCount,
+      },
     });
     revalidateTag("categories", "max");
     revalidateTag("documents", "max");

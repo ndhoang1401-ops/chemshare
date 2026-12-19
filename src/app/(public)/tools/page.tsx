@@ -9,6 +9,7 @@ import {
   Sigma,
   Weight,
 } from "lucide-react";
+import { getLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Tiện ích Hóa học",
@@ -19,53 +20,72 @@ const TOOLS = [
     href: "/tools/periodic-table",
     icon: Atom,
     title: "Bảng tuần hoàn nguyên tố",
+    titleEn: "Periodic table",
     description:
-      "Khám phá 118 nguyên tố và mô hình 3D hạt nhân, đám mây electron có thể xoay theo góc nhìn.",
+      "Tìm ký hiệu, số hiệu nguyên tử và thông tin cơ bản của các nguyên tố; xem mô hình minh họa theo lớp electron.",
+    descriptionEn:
+      "Look up element symbols, atomic numbers, and key facts, with an illustrative electron-shell model.",
   },
   {
     href: "/tools/molar-mass",
     icon: Weight,
     title: "Tính khối lượng mol",
+    titleEn: "Molar mass",
     description:
-      "Tìm và chọn nhiều chất để so sánh, hoặc nhập công thức tự do để xem khối lượng mol và thành phần.",
+      "Nhập công thức hóa học để xem khối lượng mol và số nguyên tử của từng nguyên tố.",
+    descriptionEn:
+      "Enter a chemical formula to see its molar mass and the number of atoms of each element.",
   },
   {
     href: "/tools/equation-balancer",
     icon: Scale,
     title: "Cân bằng phương trình",
+    titleEn: "Balance an equation",
     description:
-      "Tìm chất, ghép hai vế bằng dấu cộng và mũi tên, rồi tự động tính hệ số cân bằng.",
+      "Điều chỉnh hệ số để số nguyên tử mỗi nguyên tố bằng nhau ở hai vế của phương trình.",
+    descriptionEn:
+      "Find coefficients that make the number of atoms of each element equal on both sides.",
   },
   {
     href: "/tools/concentration-converter",
     icon: FlaskConical,
     title: "Chuyển đổi nồng độ",
+    titleEn: "Concentration converter",
     description:
-      "Quy đổi nồng độ mol, phần trăm khối lượng và khối lượng riêng với ví dụ điền nhanh.",
+      "Thử chuyển đổi giữa nồng độ mol, phần trăm khối lượng và khối lượng riêng bằng ví dụ mẫu.",
+    descriptionEn:
+      "Explore molarity, mass percentage, and density conversions with a guided example.",
   },
   {
     href: "/tools/formula-lookup",
     icon: Search,
     title: "Tra cứu công thức",
+    titleEn: "Formula lookup",
     description:
-      "Tìm trong thư viện hợp chất; mở Google để tra cứu thêm khi chưa có kết quả nội bộ.",
+      "Tìm công thức và tên một số hợp chất thường gặp; kiểm tra nguồn học tập khi cần.",
+    descriptionEn:
+      "Search formulas and names of common compounds, then verify important facts with trusted learning sources.",
   },
 ];
 
-export default function ToolsIndexPage() {
+export default async function ToolsIndexPage() {
+  const locale = await getLocale();
   return (
     <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-14 lg:px-8">
       <div className="border-line bg-paper-raised/95 relative overflow-hidden rounded-[1.5rem] border p-6 shadow-[0_10px_30px_rgb(0_0_0_/5%)] sm:rounded-[1.75rem] sm:p-10 lg:p-12">
         <div className="bg-flame/10 text-flame flex size-11 items-center justify-center rounded-2xl">
           <Sigma className="size-5" />
         </div>
-        <p className="text-ink-soft mt-5 text-sm">Phòng thí nghiệm số</p>
+        <p className="text-ink-soft mt-5 text-sm">
+          {locale === "vi" ? "Góc học tập Hóa học" : "Chemistry learning tools"}
+        </p>
         <h1 className="font-display text-ink mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Công cụ Hóa học
+          {locale === "vi" ? "Công cụ Hóa học" : "Chemistry tools"}
         </h1>
         <p className="text-ink-soft mt-3 max-w-2xl text-sm leading-relaxed sm:text-base">
-          Tính toán, cân bằng và tra cứu nhanh với bộ tiện ích miễn phí — dùng
-          ngay trên trình duyệt, không cần đăng nhập.
+          {locale === "vi"
+            ? "Các công cụ trực quan giúp học sinh THCS khám phá công thức, nguyên tố và phương trình hóa học."
+            : "Visual tools help lower secondary students explore formulas, elements, and chemical equations."}
         </p>
       </div>
 
@@ -83,17 +103,17 @@ export default function ToolsIndexPage() {
               </div>
               <div className="mt-5 min-w-0 flex-1">
                 <h2 className="text-ink group-hover:text-flame text-[15px] font-semibold transition-colors">
-                  {tool.title}
+                  {locale === "vi" ? tool.title : tool.titleEn}
                 </h2>
                 <p className="text-ink-soft mt-1 text-sm leading-relaxed">
-                  {tool.description}
+                  {locale === "vi" ? tool.description : tool.descriptionEn}
                 </p>
               </div>
               <span
                 aria-hidden="true"
                 className="text-flame mt-4 inline-flex items-center gap-1 text-xs font-medium"
               >
-                Mở công cụ
+                {locale === "vi" ? "Mở công cụ" : "Open tool"}
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>

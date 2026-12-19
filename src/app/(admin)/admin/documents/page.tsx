@@ -5,6 +5,7 @@ import { requireReviewer } from "@/lib/auth-guards";
 import { USER_ROLES } from "@/lib/constants";
 import { DocumentStatusBadge } from "@/components/documents/document-status-badge";
 import { DocumentDeleteButton } from "@/components/admin/document-delete-button";
+import { DocumentVisibilityButton } from "@/components/admin/document-visibility-button";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -18,8 +19,14 @@ const STATUS_TABS = [
   { value: "REJECTED", label: "Bị từ chối" },
 ] as const;
 
+const VISIBILITY_TABS = [
+  { value: "", label: "Tất cả nội dung" },
+  { value: "public", label: "Đang công khai" },
+  { value: "hidden", label: "Đang ẩn" },
+] as const;
+
 interface AdminDocumentsPageProps {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; visibility?: string }>;
 }
 
 export default async function AdminDocumentsPage({
@@ -28,11 +35,19 @@ export default async function AdminDocumentsPage({
   const session = await requireReviewer();
   const isAdmin = session.user.role === USER_ROLES.ADMIN;
 
-  const { status } = await searchParams;
+  const { status, visibility } = await searchParams;
   const validStatus = STATUS_TABS.some((t) => t.value === status) ? status : "";
+  const validVisibility = VISIBILITY_TABS.some((t) => t.value === visibility)
+    ? visibility
+    : "";
 
   const documents = await prisma.document.findMany({
-    where: validStatus ? { status: validStatus as never } : {},
+    where: {
+      ...(validStatus ? { status: validStatus as never } : {}),
+      ...(validVisibility
+        ? { isPublic: validVisibility === "public" }
+        : {}),
+    },
     orderBy: { createdAt: "desc" },
     take: 100,
     include: {
@@ -70,6 +85,30 @@ export default async function AdminDocumentsPage({
           </Link>
         ))}
       </div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {VISIBILITY_TABS.map((tab) => {
+          const query = new URLSearchParams();
+          if (validStatus) query.set("status", validStatus);
+          if (tab.value) query.set("visibility", tab.value);
+          const href = query.size
+            ? `/admin/documents?${query.toString()}`
+            : "/admin/documents";
+          return (
+            <Link
+              key={tab.value}
+              href={href}
+              className={cn(
+                "border-line rounded-full border px-3 py-1.5 text-xs",
+                validVisibility === tab.value
+                  ? "bg-flame text-on-flame border-flame"
+                  : "text-ink-soft hover:text-flame",
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
 
       {documents.length === 0 ? (
         <p className="border-line text-ink-soft rounded-[var(--radius-tile)] border border-dashed px-4 py-8 text-center text-sm">
@@ -95,6 +134,12 @@ export default async function AdminDocumentsPage({
                 </p>
               </div>
               <DocumentStatusBadge status={doc.status} />
+              {isAdmin && (
+                <DocumentVisibilityButton
+                  documentId={doc.id}
+                  isPublic={doc.isPublic}
+                />
+              )}
               {isAdmin && (
                 <DocumentDeleteButton documentId={doc.id} title={doc.title} />
               )}

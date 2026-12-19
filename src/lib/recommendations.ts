@@ -29,6 +29,8 @@ export async function getRecommendedDocuments(
   const matchingDocuments = await prisma.document.findMany({
     where: {
       status: "APPROVED",
+      isPublic: true,
+      category: { isPublic: true },
       id: { notIn: excludedIds },
       OR: matches,
     },
@@ -43,6 +45,8 @@ export async function getRecommendedDocuments(
       ? await prisma.document.findMany({
           where: {
             status: "APPROVED",
+            isPublic: true,
+            category: { isPublic: true },
             downloadCount: { gt: 0 },
             id: {
               notIn: [

@@ -31,7 +31,7 @@ const getMember = cache(async (id: string) =>
       bio: true,
       createdAt: true,
       documents: {
-        where: { status: "APPROVED" },
+        where: { status: "APPROVED", isPublic: true },
         orderBy: { createdAt: "desc" },
         take: 8,
         include: {
@@ -60,7 +60,7 @@ export default async function MemberPage({ params }: MemberPageProps) {
     await Promise.all([
       auth(),
       prisma.document.aggregate({
-        where: { uploaderId: id, status: "APPROVED" },
+        where: { uploaderId: id, status: "APPROVED", isPublic: true },
         _count: { _all: true },
         _sum: { downloadCount: true },
       }),

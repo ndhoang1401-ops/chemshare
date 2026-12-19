@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity-log";
 import { categorySchema } from "@/lib/validators/admin";
-import { USER_ROLES } from "@/lib/constants";
+import { isThcsCategorySlug, USER_ROLES } from "@/lib/constants";
 import { revalidateTag } from "next/cache";
 
 export async function POST(request: Request) {
@@ -26,7 +26,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const category = await prisma.category.create({ data: parsed.data });
+    const category = await prisma.category.create({
+      data: {
+        ...parsed.data,
+        isPublic: parsed.data.isPublic && isThcsCategorySlug(parsed.data.slug),
+      },
+    });
 
     await logActivity({
       userId: session.user.id,

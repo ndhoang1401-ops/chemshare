@@ -1,9 +1,13 @@
 import { mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const projectConfig = JSON.parse(
+  readFileSync(new URL("../project.config.json", import.meta.url), "utf8"),
+);
 const outputPath = resolve(
   scriptDirectory,
   "../public/gioi-thieu-du-an-va-phap-luat-viet-nam.pdf",
@@ -16,7 +20,7 @@ const html = `<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8">
-    <title>Nguyên Tố — Giới thiệu dự án và tham khảo pháp lý</title>
+    <title>${projectConfig.name} — Giới thiệu dự án và tham khảo pháp lý</title>
     <style>
       @page { size: A4; margin: 20mm 20mm 20mm 30mm; }
       * { box-sizing: border-box; }
@@ -147,8 +151,8 @@ const html = `<!doctype html>
 
     <h2>1. Về dự án Nguyên Tố</h2>
     <p class="lead">
-      Nguyên Tố là nền tảng chia sẻ và khám phá tài liệu Hóa học dành cho
-      học sinh, sinh viên, giáo viên và người tự học.
+      ${projectConfig.name} là nền tảng chia sẻ và khám phá tài liệu Hóa học
+      dành cho ${projectConfig.audience.vi}.
     </p>
     <p>
       Thành viên có thể tìm tài liệu theo chủ đề, lớp học và từ khóa; gửi

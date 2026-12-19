@@ -31,6 +31,7 @@ export const categorySchema = z.object({
   group: z.enum(["GRADE", "FIELD", "RESOURCE"], {
     error: "Vui lòng chọn nhóm",
   }),
+  isPublic: z.boolean().default(true),
 });
 
 export type CategoryInput = z.infer<typeof categorySchema>;

@@ -1,3 +1,5 @@
+import projectConfig from "../../project.config.json";
+
 /**
  * Danh sách chuyên mục Hóa học — nguồn dữ liệu gốc (single source of truth).
  * Được dùng lại ở: seed Prisma (Giai đoạn 1), form đăng tải (Giai đoạn 4),
@@ -18,24 +20,11 @@ export interface CategoryDefinition {
 }
 
 export const CATEGORIES: CategoryDefinition[] = [
+  { slug: "khtn", name: "Khoa học tự nhiên", tile: "KHT", group: "FIELD" },
   { slug: "hoa-8", name: "Hóa 8", tile: "H8", group: "GRADE" },
   { slug: "hoa-9", name: "Hóa 9", tile: "H9", group: "GRADE" },
-  { slug: "hoa-10", name: "Hóa 10", tile: "H10", group: "GRADE" },
-  { slug: "hoa-11", name: "Hóa 11", tile: "H11", group: "GRADE" },
-  { slug: "hoa-12", name: "Hóa 12", tile: "H12", group: "GRADE" },
-  { slug: "hoa-dai-cuong", name: "Hóa đại cương", tile: "Đc", group: "FIELD" },
-  { slug: "hoa-huu-co", name: "Hóa hữu cơ", tile: "Hc", group: "FIELD" },
-  { slug: "hoa-vo-co", name: "Hóa vô cơ", tile: "Vc", group: "FIELD" },
-  { slug: "hoa-phan-tich", name: "Hóa phân tích", tile: "Pt", group: "FIELD" },
-  { slug: "hoa-ly", name: "Hóa lý", tile: "Hl", group: "FIELD" },
-  { slug: "hoa-sinh", name: "Hóa sinh", tile: "Hs", group: "FIELD" },
-  { slug: "de-thi", name: "Đề thi", tile: "Đt", group: "RESOURCE" },
-  {
-    slug: "chuyen-de-olympic",
-    name: "Chuyên đề Olympic",
-    tile: "Ol",
-    group: "RESOURCE",
-  },
+  { slug: "de-kiem-tra", name: "Đề kiểm tra", tile: "ĐK", group: "RESOURCE" },
+  { slug: "bai-tap", name: "Bài tập", tile: "BT", group: "RESOURCE" },
   {
     slug: "tai-lieu-giao-vien",
     name: "Tài liệu giáo viên",
@@ -43,6 +32,24 @@ export const CATEGORIES: CategoryDefinition[] = [
     group: "RESOURCE",
   },
 ];
+
+export const THCS_CATEGORY_SLUGS = new Set(CATEGORIES.map(({ slug }) => slug));
+export const THCS_GRADE_VALUES = [
+  "GRADE_6",
+  "GRADE_7",
+  "GRADE_8",
+  "GRADE_9",
+] as const;
+
+export function isThcsCategorySlug(slug: string): boolean {
+  return THCS_CATEGORY_SLUGS.has(slug);
+}
+
+export function isThcsGrade(
+  value: string,
+): value is (typeof THCS_GRADE_VALUES)[number] {
+  return (THCS_GRADE_VALUES as readonly string[]).includes(value);
+}
 
 export const DOCUMENT_STATUSES = {
   PENDING: "PENDING",
@@ -68,11 +75,10 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const GRADE_LABELS: Record<string, string> = {
+  GRADE_6: "Lớp 6",
+  GRADE_7: "Lớp 7",
   GRADE_8: "Lớp 8",
   GRADE_9: "Lớp 9",
-  GRADE_10: "Lớp 10",
-  GRADE_11: "Lớp 11",
-  GRADE_12: "Lớp 12",
 };
 
 export const ACCEPTED_DOCUMENT_TYPES = [
@@ -81,5 +87,6 @@ export const ACCEPTED_DOCUMENT_TYPES = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ] as const;
 
-export const SITE_NAME = "Nguyên Tố";
-export const SITE_TAGLINE = "Kho tài liệu Hóa học cho người học";
+export const PROJECT_CONFIG = projectConfig;
+export const SITE_NAME = PROJECT_CONFIG.name;
+export const SITE_TAGLINE = PROJECT_CONFIG.tagline.vi;

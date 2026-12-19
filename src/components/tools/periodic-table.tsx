@@ -18,21 +18,33 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const CATEGORY_COLORS: Record<string, string> = {
-  "Kim loại kiềm": "#e0784f",
-  "Kim loại kiềm thổ": "#e0a24f",
-  "Kim loại chuyển tiếp": "#6f9bd6",
-  "Kim loại sau chuyển tiếp": "#7cb0a3",
-  "Á kim": "#a9a851",
-  "Phi kim đa nguyên tử": "#6bb36f",
-  "Phi kim lưỡng nguyên tử": "#4fb894",
-  "Khí hiếm": "#a67cc9",
-  "Họ Lantan": "#d17ca8",
-  "Họ Actini": "#b06cc4",
+  "Alkali metal": "#e0784f",
+  "Alkaline earth metal": "#e0a24f",
+  "Transition metal": "#6f9bd6",
+  "Post-transition metal": "#7cb0a3",
+  Metalloid: "#a9a851",
+  "Polyatomic nonmetal": "#6bb36f",
+  "Diatomic nonmetal": "#4fb894",
+  "Noble gas": "#a67cc9",
+  Lanthanoid: "#d17ca8",
+  Actinoid: "#b06cc4",
 };
 
 function colorFor(category: string): string {
-  const base = category.replace(" (dự đoán)", "");
+  const base = category.replace(" (predicted)", "");
   return CATEGORY_COLORS[base] ?? "#9aa39d";
+}
+
+function formatOxidationStates(states: number[] | null): string {
+  if (states === null) return "Not available";
+  return states
+    .map((state) => (state > 0 ? `+${state}` : String(state)))
+    .join(", ");
+}
+
+function formatValue(value: number | null, unit: string): string {
+  if (value === null) return "Not available";
+  return unit ? `${value} ${unit}` : String(value);
 }
 
 export function PeriodicTable() {
@@ -48,7 +60,6 @@ export function PeriodicTable() {
         (e) =>
           e.symbol.toLowerCase() === q ||
           e.name.toLowerCase().includes(q) ||
-          e.nameVi.toLowerCase().includes(q) ||
           String(e.number) === q,
       ).map((e) => e.number),
     );
@@ -135,7 +146,7 @@ export function PeriodicTable() {
                 onMouseLeave={() => setHoveredNumber(null)}
                 onFocus={() => setHoveredNumber(element.number)}
                 onBlur={() => setHoveredNumber(null)}
-                aria-label={`${element.nameVi}, ${element.name}, số hiệu ${element.number}`}
+                aria-label={`${element.name}, atomic number ${element.number}`}
                 aria-pressed={selected?.number === element.number}
                 style={{
                   gridColumn: element.xpos,
@@ -159,7 +170,7 @@ export function PeriodicTable() {
                   "focus-visible:ring-flame flex min-h-11 flex-col items-center justify-center rounded-lg border border-white/30 p-0.5 focus-visible:ring-2 focus-visible:ring-offset-2",
                   highlighted && "ring-2 ring-white ring-offset-1",
                 )}
-                title={`${element.nameVi} (${element.name})`}
+                title={`${element.name} (${element.symbol})`}
               >
                 <span className="font-mono text-[9px] leading-none opacity-75">
                   {element.number}
@@ -216,10 +227,7 @@ function ElementDetail({
           </div>
           <div>
             <h3 className="font-display text-lg font-semibold">
-              {element.nameVi}
-              <span className="text-ink-soft ml-2 text-sm font-normal">
-                ({element.name})
-              </span>
+              {element.name}
             </h3>
             <p className="text-ink-soft text-sm">{element.category}</p>
           </div>
@@ -237,22 +245,78 @@ function ElementDetail({
         <AtomModel element={element} />
         <dl className="grid grid-cols-2 content-start gap-x-5 gap-y-4 text-sm">
           <Field
-            label="Khối lượng nguyên tử"
-            value={`${element.atomicMass} u`}
+            label="Standard atomic weight (CIAAW)"
+            value={element.standardAtomicWeight ?? "No standard atomic weight"}
           />
-          <Field label="Số proton / electron" value={String(element.number)} />
-          <Field label="Chu kỳ" value={String(element.period)} />
-          <Field label="Nhóm" value={String(element.group)} />
-          <Field label="Trạng thái" value={element.phase ?? "—"} />
-          <Field label="Phân lớp" value={element.block} />
           <Field
-            label="Cấu hình electron"
-            value={element.electronConfiguration}
+            label="Oxidation states"
+            value={formatOxidationStates(element.oxidationStates)}
+          />
+          <Field label="Atomic number" value={String(element.number)} />
+          <Field
+            label="Protons / electrons (neutral atom)"
+            value={`${element.number} / ${element.number}`}
+          />
+          <Field
+            label="Period / group"
+            value={`${element.period} / ${element.group}`}
+          />
+          <Field
+            label="Electron shell populations"
+            value={element.shells.join(", ")}
+          />
+          <Field
+            label="Standard state"
+            value={element.phase ?? "Not available"}
+          />
+          <Field label="Block" value={element.block} />
+          <Field
+            label="Pauling electronegativity"
+            value={formatValue(element.electronegativity, "")}
+          />
+          <Field
+            label="Atomic radius"
+            value={formatValue(element.atomicRadiusPm, "pm")}
+          />
+          <Field
+            label="First ionization energy"
+            value={formatValue(element.firstIonizationEnergyEv, "eV")}
+          />
+          <Field
+            label="Electron affinity"
+            value={formatValue(element.electronAffinityEv, "eV")}
+          />
+          <Field
+            label="Density"
+            value={formatValue(element.densityGPerCm3, "g/cm³")}
+          />
+          <Field
+            label="Melting point"
+            value={formatValue(element.meltingPointK, "K")}
+          />
+          <Field
+            label="Boiling point"
+            value={formatValue(element.boilingPointK, "K")}
+          />
+          <Field
+            label="Year discovered"
+            value={element.yearDiscovered ?? "Not available"}
+          />
+          <Field
+            label="Ground-state electron configuration"
+            value={`${element.electronConfiguration}${element.electronConfigurationEstimated ? " (predicted)" : ""}`}
             className="col-span-2"
             mono
           />
         </dl>
       </div>
+      <p className="text-ink-soft relative mt-4 text-xs leading-relaxed">
+        Oxidation states and physical properties follow PubChem and are not
+        exhaustive; some values for synthetic superheavy elements are predicted.
+        CIAAW interval weights are shown as published, while calculations use
+        conventional abridged values; elements without an assigned standard
+        weight use a PubChem reference value.
+      </p>
     </div>
   );
 }

@@ -32,6 +32,7 @@ export default async function AdminCategoriesPage() {
           slug: c.slug,
           tile: c.tile,
           group: c.group,
+          isPublic: c.isPublic,
           documentCount: c._count.documents,
         }))}
       />

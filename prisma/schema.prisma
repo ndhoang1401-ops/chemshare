@@ -52,8 +52,10 @@ enum CategoryGroup {
 }
 
 /// Lớp học — độc lập với Category để có thể lọc tài liệu theo lớp dù tài
-/// liệu thuộc chuyên đề nào (vd. "Đề thi" lớp 10, "Hóa hữu cơ" lớp 11).
+/// liệu thuộc chuyên đề nào (vd. KHTN lớp 6, Hóa 8, Hóa 9).
 enum Grade {
+  GRADE_6
+  GRADE_7
   GRADE_8
   GRADE_9
   GRADE_10
@@ -108,12 +110,13 @@ model User {
 }
 
 model Category {
-  id    String        @id @default(cuid())
-  name  String
-  slug  String        @unique
+  id       String        @id @default(cuid())
+  name     String
+  slug     String        @unique
   /// Ký hiệu ngắn hiển thị dạng "ô nguyên tố" trên giao diện (vd. "H10", "Hc")
-  tile  String
-  group CategoryGroup
+  tile     String
+  group    CategoryGroup
+  isPublic Boolean       @default(true) @map("is_public")
 
   documents Document[]
 
@@ -145,6 +148,7 @@ model Document {
   previewUrl String? @map("preview_url")
 
   status        DocumentStatus @default(PENDING)
+  isPublic      Boolean        @default(true) @map("is_public")
   downloadCount Int            @default(0) @map("download_count")
   viewCount     Int            @default(0) @map("view_count")
 

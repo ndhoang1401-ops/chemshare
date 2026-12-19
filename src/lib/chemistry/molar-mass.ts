@@ -8,7 +8,7 @@ export class MolarMassError extends Error {}
 
 export interface MolarMassBreakdownRow {
   symbol: string;
-  nameVi: string;
+  name: string;
   count: number;
   atomicMass: number;
   /** count * atomicMass */
@@ -45,7 +45,7 @@ export function calculateMolarMass(formula: string): MolarMassResult {
   }
   if (unknownSymbols.length > 0) {
     throw new MolarMassError(
-      `Không nhận diện được ký hiệu nguyên tố: ${unknownSymbols.join(", ")}. Kiểm tra lại chữ hoa/thường (vd. "Co" là Coban, "CO" không phải một nguyên tố).`,
+      `Không nhận diện được ký hiệu nguyên tố: ${unknownSymbols.join(", ")}. Kiểm tra lại chữ hoa/thường (vd. "Co" là Cobalt, "CO" không phải một ký hiệu nguyên tố).`,
     );
   }
 
@@ -57,7 +57,7 @@ export function calculateMolarMass(formula: string): MolarMassResult {
     totalMass += subtotal;
     rows.push({
       symbol,
-      nameVi: element.nameVi,
+      name: element.name,
       count,
       atomicMass: element.atomicMass,
       subtotal,

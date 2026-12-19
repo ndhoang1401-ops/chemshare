@@ -1,0 +1,19 @@
+{
+  "name": "Nguyên Tố",
+  "title": {
+    "vi": "Nguyên Tố – Nền tảng chia sẻ tài liệu Hóa học dành cho học sinh THCS",
+    "en": "ChemShare – Chemistry learning resources for lower secondary students"
+  },
+  "tagline": {
+    "vi": "Tìm, học và chia sẻ tài liệu Hóa học THCS",
+    "en": "Find, learn, and share lower secondary chemistry resources"
+  },
+  "audience": {
+    "vi": "Học sinh THCS lớp 6–9 và giáo viên THCS",
+    "en": "Lower secondary students in grades 6–9 and their teachers"
+  },
+  "description": {
+    "vi": "Tìm kiếm, học tập và chia sẻ tài liệu Hóa học cho học sinh THCS lớp 6–9 và giáo viên. Tài liệu chỉ công khai sau khi được kiểm duyệt.",
+    "en": "Find, learn, and share chemistry resources for lower secondary students in grades 6–9 and their teachers. Resources are reviewed before publication."
+  }
+}

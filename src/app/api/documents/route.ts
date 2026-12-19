@@ -100,11 +100,13 @@ export async function POST(request: Request) {
   const category = await prisma.category.findUnique({
     where: { id: parsed.data.categoryId },
   });
-  if (!category) {
+  if (!category || !category.isPublic) {
     return NextResponse.json(
       {
         error: "validation_error",
-        fieldErrors: { categoryId: ["Chuyên đề không tồn tại"] },
+        fieldErrors: {
+          categoryId: ["Chuyên đề không tồn tại hoặc không còn được sử dụng"],
+        },
       },
       { status: 400 },
     );

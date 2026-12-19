@@ -48,6 +48,7 @@ export async function POST(
     if (
       !canViewDocument({
         status: document.status,
+        isPublic: document.isPublic,
         uploaderId: document.uploaderId,
         userId: session.user.id,
         userRole: session.user.role,

@@ -385,7 +385,7 @@ export function AtomModel({ element }: { element: ChemicalElement }) {
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`Mô hình 3D minh họa đám mây electron của ${element.nameVi}`}
+          aria-label={`Illustrative 3D electron-cloud model for ${element.name}`}
           aria-describedby={`atom-model-hint-${element.number}`}
           aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
           tabIndex={0}

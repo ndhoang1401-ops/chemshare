@@ -39,10 +39,14 @@ export async function generateMetadata({
   const document = await getDocumentBySlug(slug);
   if (!document) return {};
 
-  const session = document.status === "APPROVED" ? null : await auth();
+  const session =
+    document.status === "APPROVED" && document.isPublic
+      ? null
+      : await auth();
   if (
     !canViewDocument({
       status: document.status,
+      isPublic: document.isPublic,
       uploaderId: document.uploaderId,
       userId: session?.user?.id,
       userRole: session?.user?.role,
@@ -76,6 +80,7 @@ export default async function DocumentDetailPage({
   if (
     !canViewDocument({
       status: document.status,
+      isPublic: document.isPublic,
       uploaderId: document.uploaderId,
       userId: session?.user?.id,
       userRole: session?.user?.role,
@@ -94,6 +99,8 @@ export default async function DocumentDetailPage({
         ? prisma.document.findMany({
             where: {
               status: "APPROVED",
+              isPublic: true,
+              category: { isPublic: true },
               categoryId: document.categoryId,
               id: { not: document.id },
             },

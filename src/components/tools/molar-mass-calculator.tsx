@@ -140,7 +140,7 @@ export function MolarMassCalculator() {
             id="compound-search"
             value={compoundQuery}
             onChange={(event) => setCompoundQuery(event.target.value)}
-            placeholder="Tìm chất, ví dụ: muối ăn, axit sunfuric, H2O..."
+            placeholder="Search a compound, e.g. table salt, sulfuric acid, H2O..."
             className="pl-10"
           />
         </div>
@@ -322,6 +322,10 @@ export function MolarMassCalculator() {
               {result.totalMass}{" "}
               <span className="text-ink-soft text-lg">g/mol</span>
             </p>
+            <p className="text-ink-soft mt-1 text-xs">
+              Uses CIAAW 2024 weights where assigned; intervals use abridged
+              values, and other elements use a PubChem reference value.
+            </p>
 
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[480px] text-sm">
@@ -330,7 +334,7 @@ export function MolarMassCalculator() {
                     <th className="pb-2 font-mono font-normal">Nguyên tố</th>
                     <th className="pb-2 font-mono font-normal">Số lượng</th>
                     <th className="pb-2 font-mono font-normal">
-                      Khối lượng NT
+                      Atomic weight
                     </th>
                     <th className="pb-2 font-mono font-normal">Thành phần</th>
                     <th className="pb-2 font-mono font-normal">Tỉ lệ %</th>
@@ -341,7 +345,7 @@ export function MolarMassCalculator() {
                     <tr key={row.symbol} className="border-line/50 border-b">
                       <td className="text-ink py-2">
                         {row.symbol}{" "}
-                        <span className="text-ink-soft">({row.nameVi})</span>
+                        <span className="text-ink-soft">({row.name})</span>
                       </td>
                       <td className="text-ink-soft py-2 font-mono">
                         ×{row.count}

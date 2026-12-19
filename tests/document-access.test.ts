@@ -27,3 +27,17 @@ test("only the owner and reviewers can view documents before approval", () => {
     false,
   );
 });
+
+test("hidden approved documents are not public but remain accessible to owners and reviewers", () => {
+  const hidden = {
+    status: "APPROVED" as const,
+    isPublic: false,
+    uploaderId: "owner",
+  };
+  assert.equal(canViewDocument(hidden), false);
+  assert.equal(canViewDocument({ ...hidden, userId: "owner" }), true);
+  assert.equal(
+    canViewDocument({ ...hidden, userId: "moderator", userRole: "MODERATOR" }),
+    true,
+  );
+});

@@ -1,9 +1,13 @@
 import { mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const projectConfig = JSON.parse(
+  readFileSync(new URL("../project.config.json", import.meta.url), "utf8"),
+);
 const outputPath = resolve(
   scriptDirectory,
   "../public/huong-dan-su-dung-nguyen-to.pdf",
@@ -16,7 +20,7 @@ const html = `<!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8">
-    <title>Nguyên Tố — Hướng dẫn sử dụng website</title>
+    <title>${projectConfig.name} — Hướng dẫn sử dụng website</title>
     <style>
       @page {
         size: A4;
@@ -213,7 +217,7 @@ const html = `<!doctype html>
   </head>
   <body>
     <section class="cover">
-      <div class="cover-brand">Nguyên Tố · Cẩm nang chính thức</div>
+      <div class="cover-brand">${projectConfig.name} · Cẩm nang hướng dẫn</div>
       <div class="cover-content">
         <p class="cover-kicker">Hướng dẫn sử dụng website</p>
         <h1>Học, tra cứu<br>và chia sẻ Hóa học</h1>
@@ -224,7 +228,8 @@ const html = `<!doctype html>
         <span class="cover-badge">Tài liệu thao tác · Phiên bản cập nhật ${updatedDate}</span>
       </div>
       <div class="cover-meta">
-        Tài liệu do dự án Nguyên Tố biên soạn để hướng dẫn sử dụng giao diện.
+        Tài liệu dành cho ${projectConfig.audience.vi}, hướng dẫn sử dụng các
+        chức năng chính của website.
         Không phải văn bản do cơ quan nhà nước ban hành.
       </div>
     </section>
@@ -254,7 +259,8 @@ const html = `<!doctype html>
     <section class="chapter" id="overview">
       <h2>1. Làm quen với website và điều hướng</h2>
       <p class="chapter-intro">
-        Nguyên Tố là nền tảng chia sẻ tài liệu Hóa học có kiểm duyệt, đồng thời
+        ${projectConfig.name} là nền tảng chia sẻ tài liệu Hóa học có kiểm duyệt
+        dành cho ${projectConfig.audience.vi}, đồng thời
         cung cấp các công cụ tra cứu và tính toán chạy ngay trên trình duyệt.
       </p>
       <h3>Trang chủ</h3>

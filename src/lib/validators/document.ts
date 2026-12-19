@@ -1,12 +1,5 @@
 import { z } from "zod";
-
-const GRADE_VALUES = [
-  "GRADE_8",
-  "GRADE_9",
-  "GRADE_10",
-  "GRADE_11",
-  "GRADE_12",
-] as const;
+import { THCS_GRADE_VALUES } from "@/lib/constants";
 
 export const uploadDocumentSchema = z.object({
   title: z
@@ -30,7 +23,7 @@ export const uploadDocumentSchema = z.object({
   categoryId: z
     .string({ error: "Vui lòng chọn chuyên đề" })
     .min(1, "Vui lòng chọn chuyên đề"),
-  grade: z.enum(GRADE_VALUES).optional().or(z.literal("")),
+  grade: z.enum(THCS_GRADE_VALUES).optional().or(z.literal("")),
   author: z
     .string()
     .trim()

@@ -40,7 +40,7 @@ for (const element of ELEMENTS) {
   if (!substanceMap.has(element.symbol)) {
     substanceMap.set(element.symbol, {
       formula: element.symbol,
-      name: element.nameVi,
+      name: element.name,
     });
   }
 }
@@ -166,7 +166,7 @@ export function EquationBalancer() {
             id="substance-search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Ví dụ: sắt, Fe, axit sunfuric, H2SO4..."
+            placeholder="Search by name or formula, e.g. iron, Fe, sulfuric acid, H2SO4..."
             className="mt-1"
           />
         </div>

@@ -222,10 +222,10 @@ Toàn bộ thuật toán đã test kỹ bằng script thật trong sandbox trư�
 lắp vào giao diện — không phải "cho có", giải được input tùy ý trong
 phạm vi hóa học phổ thông/đại học đại cương:
 
-- [x] `lib/chemistry/elements.ts` — đầy đủ **118 nguyên tố** (nguồn:
-      Bowserinator/Periodic-Table-JSON, đối chiếu tên tiếng Việt qua
-      Wikipedia), gồm khối lượng nguyên tử, cấu hình electron, số lớp,
-      nhóm/chu kỳ, vị trí lưới thật
+- [x] `lib/chemistry/elements.ts` + `element-reference-data.ts` — đầy đủ
+      **118 nguyên tố**, tên tiếng Anh, cấu hình electron trạng thái cơ bản,
+      số oxi hóa được báo cáo, khối lượng nguyên tử chuẩn CIAAW 2024 và các
+      thuộc tính nguyên tử từ PubChem; dữ liệu dự đoán/không đầy đủ được ghi rõ
 - [x] `lib/chemistry/formula-parser.ts` — parser đệ quy thật (không phải
       regex chắp vá), xử lý ngoặc lồng nhau nhiều cấp
       (`K4[Fe(CN)6]`, `[Cu(NH3)4]SO4`) và hydrat (`CuSO4.5H2O`) — **đã
@@ -241,8 +241,9 @@ phạm vi hóa học phổ thông/đại học đại cương:
 - [x] `lib/chemistry/concentration.ts` — chuyển đổi nồng độ mol ↔ % khối
       lượng ↔ khối lượng riêng, giải được theo bất kỳ chiều nào (đủ 2/3
       dữ kiện). Đã test khớp ví dụ kinh điển H2SO4 98% D=1.84 → 18.4M
-- [x] `lib/chemistry/compounds.ts` — **149 hợp chất** thường gặp (axit,
-      bazơ, muối, oxit, hữu cơ) kèm tên thường gọi tiếng Việt; đã test
+- [x] `lib/chemistry/compounds.ts` — **149 hợp chất** thường gặp (acid,
+      base, salt, oxide, organic) với tên hóa học tiếng Anh và common names;
+      đã test
       toàn bộ parse được + không trùng lặp
 - [x] 5 trang công cụ đầy đủ tại `/tools/*` + trang chỉ mục `/tools`,
       công khai không cần đăng nhập
@@ -527,7 +528,7 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
       thêm vào từng vế; tiếp tục dùng thuật toán cân bằng phân số BigInt.
 - [x] Làm mới bộ chuyển đổi nồng độ với ví dụ điền nhanh, hướng dẫn nhập liệu
       và thẻ kết quả; giữ nguyên công thức tính hiện có.
-- [x] Tra cứu công thức không phân biệt dấu tiếng Việt; thêm liên kết mở tìm
+- [x] Tra cứu công thức không phân biệt chữ hoa/thường; thêm liên kết mở tìm
       kiếm Google ở tab mới khi cần nguồn ngoài, không thu thập/nhúng kết quả.
 - [x] Unit test, ESLint, TypeScript, production build và các thao tác chính
       trên trình duyệt đều đã xác nhận thành công.
@@ -597,6 +598,20 @@ tất cả đều có gói miễn phí, không cần biết Docker/SSH.
 - [ ] Dịch đầy đủ từng trang/form/thông báo nghiệp vụ; luồng dịch hiện tại
       được thiết kế theo dictionary cục bộ để tăng dần, không thay đổi URL.
 - [ ] Dịch các PDF hướng dẫn và kiểm tra hiệu ứng trên màn hình tiếng Anh.
+
+## ✅ Giai đoạn 27 — Chuẩn hóa dữ liệu hóa học quốc tế (hoàn tất)
+
+- [x] Chuẩn hóa tên 118 nguyên tố, danh mục và pha vật chất sang thuật ngữ
+      tiếng Anh; sửa cấu hình Lawrencium thành `[Rn] 5f14 7s2 7p1`.
+- [x] Đồng bộ khối lượng nguyên tử với CIAAW Standard Atomic Weights 2024;
+      hiển thị khoảng chính thức và dùng giá trị abridged cho phép tính.
+- [x] Bổ sung oxidation states, electronegativity, atomic radius, ionization
+      energy, electron affinity, density, melting/boiling points và discovery
+      year; đánh dấu cấu hình dự đoán, cho phép để trống dữ liệu chưa có.
+- [x] Chuẩn hóa tên và category của 149 chất sang tiếng Anh, dùng “acid”
+      thay cho cách gọi dịch tiếng Việt; giữ nhãn giao diện tiếng Việt.
+- [x] Thêm test cho đủ 118 nguyên tố, electron-count theo cấu hình, các ngoại
+      lệ cấu hình, khối lượng chuẩn, số oxi hóa và tên hợp chất.
 
 ## 🧭 Lộ trình ứng dụng native — chưa bắt đầu
 

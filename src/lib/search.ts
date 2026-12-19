@@ -46,14 +46,22 @@ async function executeSearchDocuments({
   page = 1,
 }: SearchOptions): Promise<SearchResult> {
   const category = categorySlug
-    ? await prisma.category.findUnique({ where: { slug: categorySlug } })
+    ? await prisma.category.findFirst({
+        where: { slug: categorySlug, isPublic: true },
+      })
     : null;
 
   const baseWhere = {
     status: "APPROVED" as const,
+    isPublic: true,
+    category: { isPublic: true },
     ...(category ? { categoryId: category.id } : {}),
     ...(grade ? { grade } : {}),
   };
+
+  if (categorySlug && !category) {
+    return { documents: [], total: 0, page, pageCount: 0 };
+  }
 
   const trimmedQuery = q?.trim();
 
@@ -61,6 +69,8 @@ async function executeSearchDocuments({
     const start = (page - 1) * SEARCH_PAGE_SIZE;
     const filters = Prisma.sql`
       status = 'APPROVED'
+      AND is_public = true
+      AND category_id IN (SELECT id FROM categories WHERE is_public = true)
       ${category ? Prisma.sql`AND category_id = ${category.id}` : Prisma.empty}
       ${grade ? Prisma.sql`AND grade = ${grade}` : Prisma.empty}
       AND search_vector @@ websearch_to_tsquery('simple', ${trimmedQuery})
@@ -134,6 +144,6 @@ async function executeSearchDocuments({
 
 export const searchDocuments = unstable_cache(
   executeSearchDocuments,
-  ["search-documents-v1"],
+  ["search-documents-thcs-v2"],
   { revalidate: 60, tags: ["documents", "search"] },
 );

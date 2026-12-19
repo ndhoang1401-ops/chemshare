@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
 import { EquationBalancer } from "@/components/tools/equation-balancer";
+import { getLocale } from "@/lib/i18n-server";
 
 export const metadata: Metadata = {
   title: "Cân bằng phương trình hóa học",
 };
 
-export default function EquationBalancerPage() {
+export default async function EquationBalancerPage() {
+  const locale = await getLocale();
   return (
     <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-12">
       <div className="mb-6 sm:mb-8">
         <p className="text-flame text-xs font-semibold tracking-wide uppercase">
-          Phòng thí nghiệm số
+          {locale === "vi" ? "Góc học tập Hóa học" : "Chemistry learning tool"}
         </p>
         <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          Cân bằng phương trình hóa học
+          {locale === "vi"
+            ? "Cân bằng phương trình hóa học"
+            : "Balance a chemical equation"}
         </h1>
         <p className="text-ink-soft mt-2 max-w-xl text-sm">
-          Tìm chất theo tên hoặc công thức, ghép hai vế bằng dấu cộng và mũi tên
-          rồi tự động tính hệ số bằng đại số tuyến tính.
+          {locale === "vi"
+            ? "Điều chỉnh hệ số để số nguyên tử mỗi nguyên tố bằng nhau ở hai vế của phương trình."
+            : "Find coefficients that make each element's atom count equal on both sides of the equation."}
         </p>
       </div>
 

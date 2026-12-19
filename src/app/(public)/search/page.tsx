@@ -7,9 +7,10 @@ import { SearchForm } from "@/components/documents/search-form";
 import { DocumentCard } from "@/components/documents/document-card";
 import { cn } from "@/lib/utils";
 import { unstable_cache } from "next/cache";
+import { isThcsGrade, PROJECT_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Tìm kiếm tài liệu",
+  title: "Tìm tài liệu Hóa học THCS | Lower secondary chemistry resources",
 };
 
 interface SearchPageProps {
@@ -21,28 +22,23 @@ interface SearchPageProps {
   }>;
 }
 
-const VALID_GRADES = new Set([
-  "GRADE_8",
-  "GRADE_9",
-  "GRADE_10",
-  "GRADE_11",
-  "GRADE_12",
-]);
+
 
 const getCachedCategories = unstable_cache(
   async () =>
     prisma.category.findMany({
+      where: { isPublic: true },
       orderBy: { name: "asc" },
       select: { slug: true, name: true },
     }),
-  ["search-categories"],
+  ["search-categories-thcs"],
   { revalidate: 300, tags: ["categories"] },
 );
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
-  const grade = VALID_GRADES.has(params.grade ?? "")
+  const grade = isThcsGrade(params.grade ?? "")
     ? (params.grade as Grade)
     : undefined;
 
@@ -72,10 +68,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           Thư viện cộng đồng
         </div>
         <h1 className="font-display text-ink text-3xl font-semibold tracking-tight sm:text-4xl">
-          Tìm tài liệu Hóa học
+          {PROJECT_CONFIG.title.vi}
         </h1>
         <p className="text-ink-soft mt-2 max-w-2xl text-sm sm:text-base">
-          Lọc theo chủ đề, lớp học hoặc tìm nhanh theo từ khóa và tác giả.
+          {PROJECT_CONFIG.audience.vi}. Lọc theo chủ đề, lớp học hoặc tìm nhanh theo từ khóa và tác giả.
         </p>
       </div>
       <div className="sm:sticky sm:top-[4.75rem] sm:z-10 sm:-mx-4 sm:px-4 sm:py-3">

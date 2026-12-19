@@ -15,6 +15,7 @@ export default async function UploadPage() {
   }
 
   const categories = await prisma.category.findMany({
+    where: { isPublic: true },
     orderBy: [{ group: "asc" }, { name: "asc" }],
     select: { id: true, name: true },
   });

@@ -33,7 +33,7 @@ export function FormulaLookup() {
   }, [query, category]);
 
   const googleSearchUrl = query.trim()
-    ? `https://www.google.com/search?q=${encodeURIComponent(`${query.trim()} công thức hóa học`)}`
+    ? `https://www.google.com/search?q=${encodeURIComponent(`${query.trim()} chemical formula`)}`
     : null;
 
   return (

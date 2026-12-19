@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { auth } from "@/auth";
-import { SITE_NAME } from "@/lib/constants";
+import { PROJECT_CONFIG, SITE_NAME } from "@/lib/constants";
 import { Avatar } from "@/components/ui/avatar";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { Logo } from "@/components/layout/logo";
@@ -46,6 +46,14 @@ export default async function PublicLayout({
                   {item.label}
                 </Link>
               ))}
+              <a
+                href="/huong-dan-su-dung-nguyen-to.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-flame hover:bg-flame/10 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors"
+              >
+                {locale === "vi" ? "Hướng dẫn" : "Guide"}
+              </a>
             </nav>
           </div>
           <div className="glass-header-actions flex min-w-0 shrink-0 items-center justify-end gap-0.5 min-[400px]:gap-1 sm:gap-2">
@@ -79,9 +87,9 @@ export default async function PublicLayout({
             <div>
               <Logo size="sm" />
               <p className="text-ink-soft mt-4 max-w-xs text-sm leading-relaxed">
-                Nền tảng chia sẻ tài liệu Hóa học cho học sinh, sinh viên, giáo
-                viên và người tự học. Mọi tài liệu đều qua kiểm duyệt trước khi
-                công khai.
+                {locale === "vi"
+                  ? `Tài liệu Hóa học dành cho ${PROJECT_CONFIG.audience.vi}. Nội dung được kiểm duyệt trước khi công khai.`
+                  : `Chemistry resources for ${PROJECT_CONFIG.audience.en}. Content is reviewed before publication.`}
               </p>
             </div>
             <div>
