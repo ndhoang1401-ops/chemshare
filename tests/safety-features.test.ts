@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isChatEnabled, usePostgresRateLimit } from "../src/lib/features";
+import { isChatEnabled, isPostgresRateLimitEnabled } from "../src/lib/features";
 import { registerSchema } from "../src/lib/validators/auth";
 import { createReportSchema, handleReportSchema } from "../src/lib/validators/report";
 
@@ -12,8 +12,11 @@ test("chat 1-1 feature flag defaults to false and only enables on exact 'true'",
 });
 
 test("postgres rate limit flag defaults to false", () => {
-  assert.equal(usePostgresRateLimit({}), false);
-  assert.equal(usePostgresRateLimit({ RATE_LIMIT_STORE: "postgres" }), true);
+  assert.equal(isPostgresRateLimitEnabled({}), false);
+  assert.equal(
+    isPostgresRateLimitEnabled({ RATE_LIMIT_STORE: "postgres" }),
+    true,
+  );
 });
 
 test("registration requires terms acceptance and parental/teacher consent", () => {

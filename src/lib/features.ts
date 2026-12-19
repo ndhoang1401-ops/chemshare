@@ -17,7 +17,7 @@ export function isChatEnabled(
  * giữa nhiều instance serverless. Mặc định tắt (dùng bộ nhớ cục bộ) khi
  * chưa áp migration; bật bằng `RATE_LIMIT_STORE=postgres`.
  */
-export function usePostgresRateLimit(
+export function isPostgresRateLimitEnabled(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   return env.RATE_LIMIT_STORE === "postgres";

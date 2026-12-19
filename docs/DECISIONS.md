@@ -92,6 +92,19 @@ dấu rõ, không xem là kết quả nghiên cứu.
 - Vẫn giữ `search_vector` có dấu với trọng số ×2 để ưu tiên kết quả khớp chính xác dấu trước kết quả khớp không dấu.
 - Điều kiện `status = 'APPROVED' AND is_public = true AND category_id IN (SELECT id FROM categories WHERE is_public = true)` luôn nằm ở câu lệnh `WHERE` gốc, chặn tuyệt đối tài liệu chờ duyệt/bị ẩn lọt vào kết quả.
 
+## 2026-12-19 — Bảo mật và rate limit dùng chung (Nhiệm vụ 8)
+
+- Rate limit mặc định (`src/lib/rate-limit.ts`) vẫn lưu in-memory trong một
+  process — đủ cho local/1 instance nhưng **không chia sẻ giữa nhiều instance
+  serverless** (rủi ro trên Cloudflare Workers/Vercel khi có nhiều bản sao).
+- Đã thêm helper `src/lib/rate-limit-postgres.ts` và bảng tùy chọn
+  `rate_limit_buckets` (`migration 20261219170000_rate_limit_buckets`, chưa áp
+  lên DB thật), bật bằng `RATE_LIMIT_STORE=postgres`. Chọn PostgreSQL thay vì
+  Redis vì dự án đã dùng PostgreSQL, tránh phát sinh thêm hạ tầng và chi phí.
+- Giới hạn CSP: vẫn giữ `'unsafe-inline'` cho `script-src`/`style-src` vì App
+  Router không dùng nonce (tránh mất cơ chế cache `revalidateTag`). Ghi nhận rõ
+  trong `docs/evidence/security-checklist.md`.
+
 ## 2026-12-19 — Tài liệu báo cáo
 
 - Không sửa đè hai báo cáo IIIa/IIIb gốc.

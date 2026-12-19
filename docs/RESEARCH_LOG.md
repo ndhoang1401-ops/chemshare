@@ -88,3 +88,21 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: Chưa áp migration lên PostgreSQL local do chưa cài `psql`/Docker.
 - Quyết định tiếp theo: Commit Nhiệm vụ 7, chuyển sang Nhiệm vụ 8 (rà soát bảo mật OWASP, tùy chọn rate limit PostgreSQL).
 - Tệp bằng chứng: `docs/evidence/search-queries.json`, `docs/evidence/search-eval-20261219.md`.
+
+- Ngày giờ: 2026-12-19 20:09 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 8 (rà soát bảo mật theo nhóm OWASP và tùy chọn kho rate limit dùng chung trên PostgreSQL).
+- Việc đã làm: Rà soát `src/lib/csrf.ts`, `src/proxy.ts`, `next.config.ts`, `src/lib/rate-limit.ts`, `src/app/api/documents/route.ts`. Thêm `src/lib/rate-limit-postgres.ts` + migration `20261219170000_rate_limit_buckets` (bật bằng `RATE_LIMIT_STORE=postgres`). Viết `docs/evidence/security-checklist.md` (không tuyên bố đã pentest).
+- Kết quả: Chờ kiểm chứng lint và unit test.
+- Lỗi/vướng mắc: Kiểm thử động (brute force/upload đổi đuôi trên HTTP thật) chưa chạy do thiếu DB local -> ghi rõ `[CẦN SỐ LIỆU THẬT]`.
+- Quyết định tiếp theo: Commit Nhiệm vụ 8, chuyển sang Nhiệm vụ 9 (kịch bản tải hiệu năng).
+- Tệp bằng chứng: `docs/evidence/security-checklist.md`, `prisma/migrations/20261219170000_rate_limit_buckets/migration.sql`.
+
+- Ngày giờ: 2026-12-19 20:11 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 9, 10, 11 (kịch bản tải hiệu năng, runbook sao lưu/khôi phục, bộ công cụ thí điểm và khảo sát THCS).
+- Việc đã làm: Tạo `scripts/load-test.k6.js` và `docs/evidence/perf-results.md` (ghi `[CẦN SỐ LIỆU THẬT]`, ghi rõ số liệu local không đại diện production). Rà soát `scripts/backup-postgres.mjs`, viết `docs/RUNBOOK_PHUC_HOI.md` và `docs/evidence/backup-restore-20261219.md`. Tạo `scripts/export-pilot-metrics.mjs` (chỉ đọc qua `PILOT_DATABASE_URL`) cùng bộ tài liệu `docs/pilot/` (phiếu SUS rút gọn, mẫu đồng ý phụ huynh cần nhà trường duyệt, kế hoạch thí điểm, 5 nhiệm vụ thao tác). Đổi tên `usePostgresRateLimit` → `isPostgresRateLimitEnabled` để sửa lỗi ESLint `rules-of-hooks`.
+- Kết quả: Chờ xác nhận lint/unit trước khi commit tách riêng Nhiệm vụ 8–11.
+- Lỗi/vướng mắc: Thiếu `k6`/`autocannon`, `pg_dump`/`pg_restore` và PostgreSQL local nên hiệu năng và diễn tập sao lưu đều ghi `[CẦN SỐ LIỆU THẬT]`.
+- Quyết định tiếp theo: Commit riêng Nhiệm vụ 8, 9, 10, 11 rồi hoàn tất P2 (Nhiệm vụ 12–15: báo cáo v2, so sánh giải pháp, poster/thuyết trình/phỏng vấn, `HANDOVER.md`).
+- Tệp bằng chứng: `docs/evidence/perf-results.md`, `docs/evidence/backup-restore-20261219.md`, `docs/RUNBOOK_PHUC_HOI.md`, `docs/pilot/`.
