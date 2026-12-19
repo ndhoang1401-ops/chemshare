@@ -16,9 +16,14 @@ async function signIn(page: Page, email: string, userPassword: string) {
   await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
 }
 
-test("direct messages appear in the user's inbox", async ({ page }) => {
+test("chat 1-1 is disabled by default when CHAT_ENABLED is not true", async ({
+  page,
+}) => {
   const fixtures = getFixtures();
   await signIn(page, userEmail, password);
+
+  await expect(page.getByRole("link", { name: /Tin nhắn/i })).toHaveCount(0);
+
   const conversationResponse = await page.request.post(
     `${baseURL}/api/messages/conversations`,
     {
@@ -26,21 +31,17 @@ test("direct messages appear in the user's inbox", async ({ page }) => {
       headers: { Origin: baseURL },
     },
   );
-  expect(conversationResponse.status()).toBe(200);
-  const { conversation } = (await conversationResponse.json()) as {
-    conversation: { id: string };
-  };
+  expect(conversationResponse.status()).toBe(403);
+  const body = (await conversationResponse.json()) as { error?: string };
+  expect(body.error).toBe("chat_disabled");
 
-  const message = `E2E message ${process.env.E2E_RUN_ID}`;
-  const messageResponse = await page.request.post(
-    `${baseURL}/api/messages/conversations/${conversation.id}/messages`,
-    { data: { content: message }, headers: { Origin: baseURL } },
-  );
-  expect(messageResponse.status()).toBe(201);
+  const inboxResponse = await page.request.get(`${baseURL}/api/messages/inbox`);
+  expect(inboxResponse.status()).toBe(403);
 
   await page.goto("/messages");
-  await expect(page.getByText(message, { exact: false })).toBeVisible();
-  await expect(page.getByText("E2E Recipient")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Tính năng nhắn tin 1–1 đang tạm tắt/i }),
+  ).toBeVisible();
 });
 
 test("PDF preview and explicit download work", async ({ page }) => {

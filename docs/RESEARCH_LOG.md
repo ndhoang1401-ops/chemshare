@@ -70,3 +70,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: Danh sách bản ghi mẫu thực tế trong DB là `[CẦN SỐ LIỆU THẬT]` vì không truy vấn Neon và chưa có Postgres local.
 - Quyết định tiếp theo: Commit Nhiệm vụ 5, chuyển sang Nhiệm vụ 6 (bổ sung E2E Playwright và script thu thập bằng chứng `scripts/collect-evidence.mjs`).
 - Tệp bằng chứng: `docs/evidence/demo-data-report.md`, `prisma/migrations/20261219163000_thcs_sample_flag/migration.sql`.
+
+- Ngày giờ: 2026-12-19 20:03 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 6 (bổ sung E2E Playwright, hướng dẫn Windows, script `collect-evidence.mjs` và xuất báo cáo kiểm thử thật).
+- Việc đã làm: Cập nhật `e2e/critical-flows.spec.ts` kiểm tra chat tắt mặc định (`CHAT_ENABLED=false`). Tạo `e2e/thcs-security-and-moderation.spec.ts` phủ luồng đăng tải → chờ duyệt → duyệt (checklist 5 mục)/từ chối, tìm kiếm ẩn tài liệu chưa duyệt, tệp giả đuôi/quá dung lượng, phân quyền 3 vai trò, báo cáo nội dung và đăng nhập hộp thư nội bộ. Tạo `scripts/collect-evidence.mjs` và `docs/evidence/test-setup-windows.md`.
+- Kết quả: Đã chạy `node scripts/collect-evidence.mjs`; kết quả lint, unit test và build được ghi thật trong `docs/evidence/test-summary-20261219.md`. E2E Playwright chưa chạy được do thiếu PostgreSQL local (`psql`/Docker) và `chromium_headless_shell-1259`.
+- Lỗi/vướng mắc: `E2E_DATABASE_URL` chưa có; kết quả E2E ghi `[CẦN SỐ LIỆU THẬT]`.
+- Quyết định tiếp theo: Commit Nhiệm vụ 6, chuyển sang P1 (Nhiệm vụ 7: tìm kiếm tiếng Việt không dấu).
+- Tệp bằng chứng: `docs/evidence/test-summary-20261219.md`, `docs/evidence/test-setup-windows.md`.
