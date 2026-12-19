@@ -65,14 +65,25 @@ const getCachedHomeData = unstable_cache(
         where: {
           status: "APPROVED",
           isPublic: true,
+          isSample: false,
           category: { isPublic: true },
         },
       }),
-      prisma.user.count(),
+      prisma.user.count({
+        where: {
+          NOT: {
+            OR: [
+              { email: { endsWith: "@nguyento.dev" } },
+              { displayName: { contains: "Demo", mode: "insensitive" } },
+            ],
+          },
+        },
+      }),
       prisma.document.aggregate({
         where: {
           status: "APPROVED",
           isPublic: true,
+          isSample: false,
           category: { isPublic: true },
         },
         _sum: { downloadCount: true },
@@ -101,7 +112,7 @@ const getCachedHomeData = unstable_cache(
       categoryCountsObject,
     };
   },
-  ["public-home-data-v2-thcs"],
+  ["public-home-data-v3-thcs-real-stats"],
   { revalidate: 60, tags: ["documents", "categories"] },
 );
 
@@ -247,11 +258,18 @@ export default async function HomePage() {
               </dd>
             </div>
           </dl>
-          <div className="text-ink-soft mt-5 flex items-center gap-2 text-xs sm:text-sm">
-            <ShieldCheck className="text-success size-4" />
-            {locale === "vi"
-              ? "Tài liệu được kiểm duyệt trước khi chia sẻ rộng rãi."
-              : "Resources are reviewed before being shared publicly."}
+          <div className="text-ink-soft mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="text-success size-4" />
+              {locale === "vi"
+                ? "Tài liệu được kiểm duyệt trước khi chia sẻ rộng rãi."
+                : "Resources are reviewed before being shared publicly."}
+            </span>
+            <span className="text-[11px] opacity-80">
+              {locale === "vi"
+                ? "(Số liệu trang chủ không tính tài liệu/tài khoản mẫu)"
+                : "(Public metrics exclude sample accounts/documents)"}
+            </span>
           </div>
         </div>
       </section>

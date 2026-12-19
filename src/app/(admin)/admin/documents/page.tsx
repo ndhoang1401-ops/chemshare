@@ -25,8 +25,14 @@ const VISIBILITY_TABS = [
   { value: "hidden", label: "Đang ẩn" },
 ] as const;
 
+const SAMPLE_TABS = [
+  { value: "", label: "Thật & mẫu" },
+  { value: "real", label: "Chỉ dữ liệu thật" },
+  { value: "sample", label: "Chỉ tài liệu mẫu" },
+] as const;
+
 interface AdminDocumentsPageProps {
-  searchParams: Promise<{ status?: string; visibility?: string }>;
+  searchParams: Promise<{ status?: string; visibility?: string; sample?: string }>;
 }
 
 export default async function AdminDocumentsPage({
@@ -35,11 +41,12 @@ export default async function AdminDocumentsPage({
   const session = await requireReviewer();
   const isAdmin = session.user.role === USER_ROLES.ADMIN;
 
-  const { status, visibility } = await searchParams;
+  const { status, visibility, sample } = await searchParams;
   const validStatus = STATUS_TABS.some((t) => t.value === status) ? status : "";
   const validVisibility = VISIBILITY_TABS.some((t) => t.value === visibility)
     ? visibility
     : "";
+  const validSample = SAMPLE_TABS.some((t) => t.value === sample) ? sample : "";
 
   const documents = await prisma.document.findMany({
     where: {
@@ -47,6 +54,7 @@ export default async function AdminDocumentsPage({
       ...(validVisibility
         ? { isPublic: validVisibility === "public" }
         : {}),
+      ...(validSample ? { isSample: validSample === "sample" } : {}),
     },
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -90,6 +98,7 @@ export default async function AdminDocumentsPage({
           const query = new URLSearchParams();
           if (validStatus) query.set("status", validStatus);
           if (tab.value) query.set("visibility", tab.value);
+          if (validSample) query.set("sample", validSample);
           const href = query.size
             ? `/admin/documents?${query.toString()}`
             : "/admin/documents";
@@ -102,6 +111,30 @@ export default async function AdminDocumentsPage({
                 validVisibility === tab.value
                   ? "bg-flame text-on-flame border-flame"
                   : "text-ink-soft hover:text-flame",
+              )}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+        <span className="border-line mx-1 border-l" aria-hidden="true" />
+        {SAMPLE_TABS.map((tab) => {
+          const query = new URLSearchParams();
+          if (validStatus) query.set("status", validStatus);
+          if (validVisibility) query.set("visibility", validVisibility);
+          if (tab.value) query.set("sample", tab.value);
+          const href = query.size
+            ? `/admin/documents?${query.toString()}`
+            : "/admin/documents";
+          return (
+            <Link
+              key={`sample-${tab.value}`}
+              href={href}
+              className={cn(
+                "border-line rounded-full border px-3 py-1.5 text-xs",
+                validSample === tab.value
+                  ? "bg-amber/20 text-amber border-amber/40"
+                  : "text-ink-soft hover:text-amber",
               )}
             >
               {tab.label}
@@ -122,12 +155,19 @@ export default async function AdminDocumentsPage({
               className="flex flex-wrap items-center gap-3 px-4 py-3"
             >
               <div className="min-w-0 flex-1">
-                <Link
-                  href={`/documents/${doc.slug}`}
-                  className="text-ink hover:text-flame truncate text-sm font-medium"
-                >
-                  {doc.title}
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/documents/${doc.slug}`}
+                    className="text-ink hover:text-flame truncate text-sm font-medium"
+                  >
+                    {doc.title}
+                  </Link>
+                  {doc.isSample && (
+                    <span className="border-amber/40 bg-amber/10 text-amber rounded-full border px-2 py-0.5 text-[10px] font-medium">
+                      Tài liệu mẫu
+                    </span>
+                  )}
+                </div>
                 <p className="text-ink-soft mt-0.5 truncate font-mono text-xs">
                   {doc.category.name} · {doc.uploader.displayName} ·{" "}
                   {doc.viewCount} xem · {doc.downloadCount} tải

@@ -128,7 +128,7 @@ export default async function DocumentDetailPage({
         })
         .catch(() => null),
     ]);
-  void viewCountUpdate;
+  const displayedViewCount = viewCountUpdate?.viewCount ?? document.viewCount;
   const preferredCategoryIds = [
     ...new Set(downloadHistory.map((download) => download.document.categoryId)),
   ];
@@ -150,15 +150,22 @@ export default async function DocumentDetailPage({
         </div>
       )}
 
-      <p className="text-ink-soft border-line/60 bg-paper-raised/60 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs">
-        <Link
-          href={`/search?category=${document.category.slug}`}
-          className="hover:text-flame"
-        >
-          {document.category.name}
-        </Link>
-        {document.grade && ` · ${GRADE_LABELS[document.grade]}`}
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-ink-soft border-line/60 bg-paper-raised/60 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs">
+          <Link
+            href={`/search?category=${document.category.slug}`}
+            className="hover:text-flame"
+          >
+            {document.category.name}
+          </Link>
+          {document.grade && ` · ${GRADE_LABELS[document.grade]}`}
+        </p>
+        {document.isSample && (
+          <span className="border-amber/40 bg-amber/10 text-amber inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium">
+            Tài liệu mẫu
+          </span>
+        )}
+      </div>
 
       <h1 className="font-display mt-4 text-3xl font-semibold tracking-tight text-balance sm:mt-5 sm:text-4xl">
         {document.title}
@@ -181,11 +188,13 @@ export default async function DocumentDetailPage({
             year: "numeric",
           })}
         </span>
-        <span className="flex items-center gap-1">
-          <Eye className="h-3.5 w-3.5" /> {document.viewCount}
+        <span className="flex items-center gap-1 tabular-nums">
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+          {displayedViewCount.toLocaleString("vi-VN")} lượt xem
         </span>
-        <span className="flex items-center gap-1">
-          <DownloadIcon className="h-3.5 w-3.5" /> {document.downloadCount}
+        <span className="flex items-center gap-1 tabular-nums">
+          <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+          {document.downloadCount.toLocaleString("vi-VN")} lượt tải
         </span>
       </div>
 

@@ -16,6 +16,7 @@ export default async function AdminStatsPage() {
         where: {
           status: "APPROVED",
           isPublic: true,
+          isSample: false,
           category: { isPublic: true },
         },
         orderBy: { downloadCount: "desc" },
@@ -58,6 +59,7 @@ export default async function AdminStatsPage() {
         where: {
           status: "APPROVED",
           isPublic: true,
+          isSample: false,
           category: { isPublic: true },
         },
         _sum: { downloadCount: true, viewCount: true },
@@ -80,7 +82,8 @@ export default async function AdminStatsPage() {
       </h1>
       <p className="text-ink-soft mb-8 text-sm">
         Tổng {totals._sum.downloadCount ?? 0} lượt tải ·{" "}
-        {totals._sum.viewCount ?? 0} lượt xem (tài liệu đã duyệt).
+        {totals._sum.viewCount ?? 0} lượt xem (tài liệu thật đã duyệt, không
+        gồm tài liệu mẫu).
       </p>
 
       <div className="grid gap-8 lg:grid-cols-2">

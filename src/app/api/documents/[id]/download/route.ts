@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getDownloadUrl } from "@/lib/storage";
@@ -100,6 +101,8 @@ export async function POST(
       document.fileName,
     );
 
+    revalidateTag("documents", "max");
+    revalidateTag("search", "max");
     return NextResponse.json({ ok: true, url, fileName: document.fileName });
   } catch (error) {
     console.error("[api/documents/download]", error);

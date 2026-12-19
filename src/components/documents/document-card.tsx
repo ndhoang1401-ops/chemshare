@@ -8,6 +8,7 @@ export interface DocumentCardData {
   grade: string | null;
   viewCount: number;
   downloadCount: number;
+  isSample?: boolean;
   category: { name: string };
   uploader: { displayName: string };
 }
@@ -22,10 +23,17 @@ export function DocumentCard({
       href={`/documents/${doc.slug}`}
       className="glass-card group relative flex min-h-44 flex-col rounded-[1.35rem] p-5 transition duration-200 hover:-translate-y-0.5 sm:p-6"
     >
-      <p className="text-ink-soft font-mono text-[11px]">
-        {doc.category.name}
-        {doc.grade && ` · ${GRADE_LABELS[doc.grade]}`}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-ink-soft font-mono text-[11px]">
+          {doc.category.name}
+          {doc.grade && ` · ${GRADE_LABELS[doc.grade]}`}
+        </p>
+        {doc.isSample && (
+          <span className="border-amber/40 bg-amber/10 text-amber rounded-full border px-2 py-0.5 text-[10px] font-medium">
+            Tài liệu mẫu
+          </span>
+        )}
+      </div>
       <h3 className="font-display text-ink group-hover:text-flame mt-2 line-clamp-2 text-lg leading-snug font-semibold transition-colors">
         {doc.title}
       </h3>

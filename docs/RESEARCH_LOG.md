@@ -61,3 +61,12 @@ sung ngược các hoạt động trước đó.
 - Lỗi/vướng mắc: Migration chưa áp lên PostgreSQL do máy chưa cài DB local.
 - Quyết định tiếp theo: Commit Nhiệm vụ 4, chuyển sang Nhiệm vụ 5 (lỗi hiển thị lượt xem/tải, tiêu đề lặp/ghép, cờ tài liệu mẫu).
 - Tệp bằng chứng: `docs/KIEM_DUYET_CHECKLIST.md`, `prisma/migrations/20261219161500_thcs_moderation_copyright_hash/migration.sql`.
+
+- Ngày giờ: 2026-12-19 20:00 +07:00
+- Người thực hiện: Agent (cùng chủ dự án)
+- Mục tiêu: Hoàn thành Nhiệm vụ 5 (sửa lỗi hiển thị lượt xem/tải, sửa tiêu đề lặp/ghép, gắn cờ tài liệu mẫu và tách khỏi thống kê công bố).
+- Việc đã làm: Sửa trang chi tiết tài liệu dùng `viewCount` sau khi tăng và thêm nhãn rõ `lượt xem`/`lượt tải`; thêm `revalidateTag` sau khi tải ở `/api/documents/[id]/download`. Sửa `metadata.title` và `<h1>` bị lặp/ghép trên `/search`. Thêm cột `is_sample`, viết migration `20261219163000_thcs_sample_flag` (chưa áp DB), hiển thị nhãn **Tài liệu mẫu**, thêm bộ lọc `real/sample` ở `/admin/documents` và loại trừ tài liệu/tài khoản mẫu khỏi thống kê công bố trang chủ và `/admin/stats`.
+- Kết quả: Chờ kiểm chứng `prisma generate`, lint, unit test và build.
+- Lỗi/vướng mắc: Danh sách bản ghi mẫu thực tế trong DB là `[CẦN SỐ LIỆU THẬT]` vì không truy vấn Neon và chưa có Postgres local.
+- Quyết định tiếp theo: Commit Nhiệm vụ 5, chuyển sang Nhiệm vụ 6 (bổ sung E2E Playwright và script thu thập bằng chứng `scripts/collect-evidence.mjs`).
+- Tệp bằng chứng: `docs/evidence/demo-data-report.md`, `prisma/migrations/20261219163000_thcs_sample_flag/migration.sql`.

@@ -10,7 +10,7 @@ import { unstable_cache } from "next/cache";
 import { isThcsGrade, PROJECT_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Tìm tài liệu Hóa học THCS | Lower secondary chemistry resources",
+  title: "Tìm tài liệu Hóa học THCS",
 };
 
 interface SearchPageProps {
@@ -68,7 +68,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           Thư viện cộng đồng
         </div>
         <h1 className="font-display text-ink text-3xl font-semibold tracking-tight sm:text-4xl">
-          {PROJECT_CONFIG.title.vi}
+          Tìm kiếm tài liệu THCS
         </h1>
         <p className="text-ink-soft mt-2 max-w-2xl text-sm sm:text-base">
           {PROJECT_CONFIG.audience.vi}. Lọc theo chủ đề, lớp học hoặc tìm nhanh theo từ khóa và tác giả.
