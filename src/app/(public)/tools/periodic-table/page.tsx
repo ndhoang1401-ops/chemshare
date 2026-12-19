@@ -19,8 +19,8 @@ export default async function PeriodicTablePage() {
         </h1>
         <p className="text-ink-soft mt-2 max-w-xl text-sm">
           {locale === "vi"
-            ? "Tìm hiểu ký hiệu, số hiệu nguyên tử và một số tính chất của 118 nguyên tố. Mô hình nguyên tử là hình minh họa theo lớp electron."
-            : "Explore symbols, atomic numbers, and selected facts for 118 elements. The atom model is an illustration of electron shells."}
+            ? "Tra cứu 118 nguyên tố theo nhóm IUPAC 1–18 (kèm ký hiệu A/B cũ), cấu hình electron đầy đủ với số mũ, độ âm điện Pauling và số oxi hóa đã ghi nhận."
+            : "Explore all 118 elements by IUPAC groups 1–18, full electron configurations with superscripts, Pauling electronegativity, and reported oxidation states."}
         </p>
       </div>
 

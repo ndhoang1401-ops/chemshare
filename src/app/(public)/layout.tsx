@@ -26,12 +26,12 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <header className="glass-panel sticky top-0 z-30 border-x-0 border-t-0">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-1 px-2 min-[400px]:gap-2 min-[400px]:px-3 sm:gap-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-5">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-5 xl:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-3 xl:gap-5">
             <Link href="/" className="flex shrink-0 items-center gap-2">
               <Logo size="sm" compactOnMobile />
             </Link>
-            <nav className="glass-panel hidden items-center gap-1 rounded-full p-1 md:flex">
+            <nav className="glass-panel hidden min-w-0 items-center gap-0.5 rounded-full p-1 lg:flex xl:gap-1">
               {[
                 { href: "/", label: locale === "vi" ? "Trang chủ" : "Home" },
                 { href: "/search", label: copy.search },
@@ -41,7 +41,7 @@ export default async function PublicLayout({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-ink-soft hover:bg-paper-raised hover:text-ink rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors"
+                  className="text-ink-soft hover:bg-paper-raised hover:text-ink rounded-full px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-[13px]"
                 >
                   {item.label}
                 </Link>
@@ -50,13 +50,13 @@ export default async function PublicLayout({
                 href="/huong-dan-su-dung-nguyen-to.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-flame hover:bg-flame/10 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors"
+                className="text-flame hover:bg-flame/10 rounded-full px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-[13px]"
               >
                 {locale === "vi" ? "Hướng dẫn" : "Guide"}
               </a>
             </nav>
           </div>
-          <div className="glass-header-actions flex min-w-0 shrink-0 items-center justify-end gap-0.5 min-[400px]:gap-1 sm:gap-2">
+          <div className="glass-header-actions flex shrink-0 items-center justify-end gap-0.5 min-[400px]:gap-1 sm:gap-2">
             <Link
               href="/search"
               aria-label={copy.search}
@@ -209,28 +209,28 @@ async function AuthNavigation({ locale }: { locale: Locale }) {
   return (
     <>
       {session?.user ? (
-        <div className="glass-panel flex shrink-0 items-center gap-2 rounded-full p-1">
+        <div className="glass-panel flex shrink-0 items-center gap-1 rounded-full p-1 lg:gap-1.5">
           <LanguageToggle locale={locale} />
           <ThemeToggle />
           <Link
             href="/upload"
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "hidden sm:inline-flex",
+              "hidden xl:inline-flex",
             )}
           >
             {copy.upload}
           </Link>
           <Link
             href="/profile"
-            className="hidden min-w-0 items-center gap-2 text-sm hover:opacity-80 sm:flex"
+            className="hidden min-w-0 items-center gap-1.5 text-sm hover:opacity-80 lg:flex xl:gap-2"
           >
             <Avatar
               src={session.user.image}
               name={session.user.name ?? "?"}
               size="sm"
             />
-            <span className="text-ink max-w-[10rem] truncate">
+            <span className="text-ink max-w-[6rem] truncate xl:max-w-[8rem]">
               {session.user.name}
             </span>
             <span className="text-ink-soft hidden whitespace-nowrap xl:inline">
@@ -245,21 +245,21 @@ async function AuthNavigation({ locale }: { locale: Locale }) {
           <LogoutButton />
         </div>
       ) : (
-        <div className="glass-panel flex min-w-0 shrink-0 items-center gap-1 rounded-full p-1 sm:gap-2">
+        <div className="glass-panel flex shrink-0 items-center gap-0.5 rounded-full p-1 sm:gap-1">
           <LanguageToggle locale={locale} />
           <ThemeToggle />
           <Link
             href="/login"
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "px-2 sm:px-3",
+              "px-1.5 sm:px-2.5",
             )}
           >
             {copy.login}
           </Link>
           <Link
             href="/register"
-            className={cn(buttonVariants({ size: "sm" }), "px-2 sm:px-3")}
+            className={cn(buttonVariants({ size: "sm" }), "px-1.5 sm:px-2.5")}
           >
             {copy.register}
           </Link>

@@ -36,15 +36,78 @@ function colorFor(category: string): string {
 }
 
 function formatOxidationStates(states: number[] | null): string {
-  if (states === null) return "Not available";
+  if (states === null || states.length === 0) return "Chưa có dữ liệu";
   return states
     .map((state) => (state > 0 ? `+${state}` : String(state)))
     .join(", ");
 }
 
 function formatValue(value: number | null, unit: string): string {
-  if (value === null) return "Not available";
+  if (value === null) return "Chưa có dữ liệu";
   return unit ? `${value} ${unit}` : String(value);
+}
+
+// IUPAC numbering (1–18) is primary; A/B group labels are shown as legacy aliases.
+const LEGACY_GROUP_LABELS = [
+  "IA",
+  "IIA",
+  "IIIB",
+  "IVB",
+  "VB",
+  "VIB",
+  "VIIB",
+  "VIIIB",
+  "VIIIB",
+  "VIIIB",
+  "IB",
+  "IIB",
+  "IIIA",
+  "IVA",
+  "VA",
+  "VIA",
+  "VIIA",
+  "VIIIA",
+];
+
+function groupLabel(group: number): string {
+  return `${group} (${LEGACY_GROUP_LABELS[group - 1]})`;
+}
+
+const NOBLE_GAS_CONFIGURATIONS: Record<string, string> = {
+  He: "1s2",
+  Ne: "1s2 2s2 2p6",
+  Ar: "1s2 2s2 2p6 3s2 3p6",
+  Kr: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6",
+  Xe: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6",
+  Rn: "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6",
+};
+
+function fullElectronConfiguration(configuration: string): string {
+  const coreMatch = configuration.match(/^\[([A-Z][a-z]?)\]/);
+  if (!coreMatch) return configuration;
+
+  const coreConfiguration = NOBLE_GAS_CONFIGURATIONS[coreMatch[1]];
+  if (!coreConfiguration) return configuration;
+
+  const outerConfiguration = configuration.slice(coreMatch[0].length).trim();
+  return [coreConfiguration, outerConfiguration].filter(Boolean).join(" ");
+}
+
+function renderElectronConfiguration(configuration: string) {
+  const orbitals = configuration.match(/\d+[spdf]\d+/g) ?? [];
+
+  return orbitals.map((part, index) => {
+    const orbital = part.match(/^(\d+)([spdf])(\d+)$/);
+    if (!orbital) return null;
+
+    return (
+      <span key={`${part}-${index}`}>
+        {index > 0 && " "}
+        <span>{orbital[1]}{orbital[2]}</span>
+        <sup>{orbital[3]}</sup>
+      </span>
+    );
+  });
 }
 
 export function PeriodicTable() {
@@ -96,7 +159,7 @@ export function PeriodicTable() {
                 Khám phá bảng tuần hoàn
               </p>
               <p className="text-ink-soft text-xs">
-                118 nguyên tố · 10 nhóm phân loại
+                118 nguyên tố · 18 nhóm theo IUPAC · ký hiệu nhóm A/B cũ
               </p>
             </div>
           </div>
@@ -125,11 +188,23 @@ export function PeriodicTable() {
           className="grid gap-1 sm:gap-1.5"
           style={{
             gridTemplateColumns: "repeat(18, minmax(2.75rem, 1fr))",
-            gridTemplateRows: "repeat(10, minmax(2.75rem, auto))",
+            gridTemplateRows: "repeat(11, minmax(2.75rem, auto))",
             minWidth: "56rem",
             perspective: "1100px",
           }}
         >
+          {LEGACY_GROUP_LABELS.map((legacyLabel, index) => (
+            <div
+              key={`group-${index + 1}`}
+              className="text-ink-soft flex min-h-9 flex-col items-center justify-center text-[10px] leading-tight sm:text-xs"
+              style={{ gridColumn: index + 1, gridRow: 1 }}
+              aria-label={`Nhóm ${index + 1} IUPAC, ký hiệu CAS cũ ${legacyLabel}`}
+              title={`Nhóm ${index + 1} (IUPAC) · ${legacyLabel} (CAS cũ)`}
+            >
+              <span className="font-semibold">{index + 1}</span>
+              <span>{legacyLabel}</span>
+            </div>
+          ))}
           {ELEMENTS.map((element) => {
             const dimmed =
               matchedNumbers !== null && !matchedNumbers.has(element.number);
@@ -150,7 +225,7 @@ export function PeriodicTable() {
                 aria-pressed={selected?.number === element.number}
                 style={{
                   gridColumn: element.xpos,
-                  gridRow: element.ypos,
+                  gridRow: element.ypos + 1,
                   background: `linear-gradient(145deg, color-mix(in srgb, ${color} 78%, white), ${color})`,
                   color: "#142337",
                   opacity: dimmed ? 0.25 : 1,
@@ -245,77 +320,80 @@ function ElementDetail({
         <AtomModel element={element} />
         <dl className="grid grid-cols-2 content-start gap-x-5 gap-y-4 text-sm">
           <Field
-            label="Standard atomic weight (CIAAW)"
-            value={element.standardAtomicWeight ?? "No standard atomic weight"}
+            label="Khối lượng nguyên tử chuẩn (CIAAW)"
+            value={element.standardAtomicWeight ?? "Chưa có khối lượng nguyên tử chuẩn"}
           />
           <Field
-            label="Oxidation states"
+            label="Số oxi hóa thường gặp"
             value={formatOxidationStates(element.oxidationStates)}
           />
-          <Field label="Atomic number" value={String(element.number)} />
+          <Field label="Số hiệu nguyên tử" value={String(element.number)} />
           <Field
-            label="Protons / electrons (neutral atom)"
+            label="Proton / electron (nguyên tử trung hòa)"
             value={`${element.number} / ${element.number}`}
           />
           <Field
-            label="Period / group"
-            value={`${element.period} / ${element.group}`}
+            label="Chu kì / nhóm (IUPAC / A-B cũ)"
+            value={`${element.period} / ${groupLabel(element.group)}`}
+          />
+          <div className="col-span-2">
+            <dt className="text-ink-soft font-mono text-[11px] uppercase">
+              Cấu hình electron đầy đủ (trạng thái cơ bản)
+            </dt>
+            <dd className="text-ink mt-0.5 font-mono text-xs leading-relaxed break-words">
+              {renderElectronConfiguration(
+                fullElectronConfiguration(element.electronConfiguration),
+              )}
+              {element.electronConfigurationEstimated && " (ước tính)"}
+            </dd>
+          </div>
+          <Field
+            label="Trạng thái chuẩn"
+            value={element.phase ?? "Chưa có dữ liệu"}
           />
           <Field
-            label="Electron shell populations"
-            value={element.shells.join(", ")}
-          />
-          <Field
-            label="Standard state"
-            value={element.phase ?? "Not available"}
-          />
-          <Field label="Block" value={element.block} />
-          <Field
-            label="Pauling electronegativity"
+            label="Độ âm điện (thang Pauling)"
             value={formatValue(element.electronegativity, "")}
           />
           <Field
-            label="Atomic radius"
+            label="Bán kính nguyên tử"
             value={formatValue(element.atomicRadiusPm, "pm")}
           />
           <Field
-            label="First ionization energy"
+            label="Năng lượng ion hóa thứ nhất"
             value={formatValue(element.firstIonizationEnergyEv, "eV")}
           />
           <Field
-            label="Electron affinity"
+            label="Ái lực electron"
             value={formatValue(element.electronAffinityEv, "eV")}
           />
           <Field
-            label="Density"
+            label="Khối lượng riêng"
             value={formatValue(element.densityGPerCm3, "g/cm³")}
           />
           <Field
-            label="Melting point"
+            label="Nhiệt độ nóng chảy"
             value={formatValue(element.meltingPointK, "K")}
           />
           <Field
-            label="Boiling point"
+            label="Nhiệt độ sôi"
             value={formatValue(element.boilingPointK, "K")}
           />
           <Field
-            label="Year discovered"
-            value={element.yearDiscovered ?? "Not available"}
-          />
-          <Field
-            label="Ground-state electron configuration"
-            value={`${element.electronConfiguration}${element.electronConfigurationEstimated ? " (predicted)" : ""}`}
-            className="col-span-2"
-            mono
+            label="Năm phát hiện"
+            value={element.yearDiscovered ?? "Chưa có dữ liệu"}
           />
         </dl>
       </div>
       <p className="text-ink-soft relative mt-4 text-xs leading-relaxed">
-        Oxidation states and physical properties follow PubChem and are not
-        exhaustive; some values for synthetic superheavy elements are predicted.
-        CIAAW interval weights are shown as published, while calculations use
-        conventional abridged values; elements without an assigned standard
-        weight use a PubChem reference value.
+        Nhóm được ghi theo hệ IUPAC 1–18; ký hiệu A/B là quy ước CAS cũ để
+        đối chiếu, không phải hệ đánh số hiện hành của IUPAC. Cấu hình electron
+        được khai triển đầy đủ ở trạng thái cơ bản; số electron orbital được viết
+        dạng số mũ. Độ âm điện
+        dùng thang Pauling; ô trống nghĩa là chưa có giá trị đáng tin cậy được
+        công bố. Các số oxi hóa được liệt kê là những trạng thái đã ghi nhận,
+        không nhất thiết bao quát mọi hợp chất; một số giá trị của nguyên tố
+        siêu nặng là dự đoán.
       </p>
     </div>
   );
