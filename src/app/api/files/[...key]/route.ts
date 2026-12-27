@@ -2,22 +2,21 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewDocument } from "@/lib/document-access";
-import { readLocalFile, storageMode } from "@/lib/storage";
+import { getBlobFile, readLocalFile, storageProvider } from "@/lib/storage";
 
 /**
- * Chỉ thực sự phục vụ file khi storage đang ở chế độ "local" (chưa cấu
- * hình R2/S3 — xem lib/storage.ts). Ở chế độ "cloud", tải file luôn đi
- * qua presigned URL trực tiếp từ R2/S3, route này sẽ không được gọi tới.
- *
- * Kiểm tra lại quyền từ record tài liệu ở mỗi request để tài liệu đã ẩn
- * không thể truy cập bằng URL file cũ. Cloud presigned URL vẫn có hiệu lực
- * tới khi hết hạn (tối đa vài phút) sau thời điểm tạo.
+ * Phục vụ file trực tiếp cho 2 chế độ:
+ * - `"vercel-blob"`: stream từ Vercel Blob private store (sau khi kiểm
+ *   tra quyền `canViewDocument`).
+ * - `"local"`: đọc từ thư mục `storage-local/` trên ổ đĩa cục bộ.
+ * Ở chế độ `"s3"` (R2/S3), tải/xem file đi qua presigned URL trực tiếp nên
+ * route này trả 404.
  */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ key: string[] }> },
 ) {
-  if (storageMode !== "local") {
+  if (storageProvider === "s3") {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
@@ -26,7 +25,13 @@ export async function GET(
   const fileKey = key.join("/");
   const document = await prisma.document.findFirst({
     where: { fileUrl: fileKey },
-    select: { status: true, isPublic: true, uploaderId: true },
+    select: {
+      status: true,
+      isPublic: true,
+      uploaderId: true,
+      fileName: true,
+      fileType: true,
+    },
   });
   if (!document) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -45,26 +50,44 @@ export async function GET(
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  try {
-    const buffer = await readLocalFile(fileKey);
-    const fileName = key[key.length - 1] ?? "file";
-    const lowerName = fileName.toLowerCase();
-    const contentType = lowerName.endsWith(".pdf")
+  const fileName = document.fileName || key[key.length - 1] || "file";
+  const lowerName = (key[key.length - 1] ?? fileName).toLowerCase();
+  const contentType =
+    document.fileType ||
+    (lowerName.endsWith(".pdf")
       ? "application/pdf"
       : lowerName.endsWith(".docx")
         ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         : lowerName.endsWith(".pptx")
           ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-          : "application/octet-stream";
-    const download = new URL(request.url).searchParams.get("download") === "1";
-    const disposition = download ? "attachment" : "inline";
+          : "application/octet-stream");
+  const download = new URL(request.url).searchParams.get("download") === "1";
+  const disposition = download ? "attachment" : "inline";
+  const safeFileName =
+    fileName.replace(/[\r\n"]/g, "").slice(0, 180) || "tai-lieu";
+  const contentDisposition = `${disposition}; filename="${encodeURIComponent(safeFileName)}"`;
 
-    // Header Content-Disposition phải an toàn: filename có thể chứa ký tự
-    // đặc biệt (dấu quote, xuống dòng) — nếu không strip sẽ phá vỡ cú pháp
-    // header (header injection) — lib/storage.ts đã làm tương tự cho nhánh
-    // cloud (sanitizeResponseFileName).
-    const safeFileName =
-      fileName.replace(/[\r\n"]/g, "").slice(0, 180) || "tai-lieu";
+  try {
+    if (storageProvider === "vercel-blob") {
+      const blobResult = await getBlobFile(fileKey);
+      if (blobResult?.statusCode !== 200) {
+        return NextResponse.json({ error: "not_found" }, { status: 404 });
+      }
+
+      const headers: Record<string, string> = {
+        "Content-Type": contentType,
+        "Content-Disposition": contentDisposition,
+        "Cache-Control": "private, max-age=300",
+        "X-Content-Type-Options": "nosniff",
+      };
+      if (blobResult.blob.size > 0) {
+        headers["Content-Length"] = String(blobResult.blob.size);
+      }
+
+      return new NextResponse(blobResult.stream, { headers });
+    }
+
+    const buffer = await readLocalFile(fileKey);
 
     const range = request.headers.get("range");
     if (range) {
@@ -88,7 +111,7 @@ export async function GET(
               "Content-Length": String(chunk.length),
               "Content-Range": `bytes ${start}-${safeEnd}/${buffer.length}`,
               "Accept-Ranges": "bytes",
-              "Content-Disposition": `${disposition}; filename="${encodeURIComponent(safeFileName)}"`,
+              "Content-Disposition": contentDisposition,
               "Cache-Control": "private, max-age=300",
             },
           });
@@ -101,7 +124,7 @@ export async function GET(
         "Content-Type": contentType,
         "Content-Length": String(buffer.length),
         "Accept-Ranges": "bytes",
-        "Content-Disposition": `${disposition}; filename="${encodeURIComponent(safeFileName)}"`,
+        "Content-Disposition": contentDisposition,
         "Cache-Control": "private, max-age=300",
       },
     });

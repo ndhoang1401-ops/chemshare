@@ -46,7 +46,7 @@ const cspHeader = `
   style-src 'self' 'unsafe-inline';
   img-src 'self' https:;
   font-src 'self';
-  connect-src 'self'${isDev ? " ws:" : ""};
+  connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com${isDev ? " ws:" : ""};
   frame-src 'self'${storageFrameOrigins.map((origin) => ` ${origin}`).join("")};
   object-src 'none';
   base-uri 'self';

@@ -3,7 +3,12 @@ import { fileTypeFromBuffer } from "file-type";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { deleteFile, uploadFile } from "@/lib/storage";
+import {
+  deleteFile,
+  readBlobBuffer,
+  storageProvider,
+  uploadFile,
+} from "@/lib/storage";
 import { generateUniqueSlug } from "@/lib/slug";
 import { ACCEPTED_DOCUMENT_TYPES } from "@/lib/constants";
 import { parseKeywords, uploadDocumentSchema } from "@/lib/validators/document";
@@ -25,6 +30,14 @@ function sanitizeBaseName(name: string): string {
   const withoutExt = name.replace(/\.[^./]+$/, "");
   const safe = withoutExt.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
   return safe || "tai-lieu";
+}
+
+function isOwnedBlobPathname(pathname: string, userId: string): boolean {
+  if (pathname.includes("..")) return false;
+  if (!pathname.startsWith(`documents/${userId}/`)) return false;
+  return /^documents\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9._-]+\.(pdf|docx|pptx)$/i.test(
+    pathname,
+  );
 }
 
 export async function POST(request: Request) {
@@ -50,6 +63,167 @@ export async function POST(request: Request) {
         headers: { "Retry-After": String(limited.retryAfterSeconds) },
       },
     );
+  }
+
+  const contentType = request.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    if (storageProvider !== "vercel-blob") {
+      return NextResponse.json(
+        { error: "blob_not_configured" },
+        { status: 400 },
+      );
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+    }
+
+    const blobPathname =
+      typeof body.blobPathname === "string" ? body.blobPathname.trim() : "";
+    const rawFileName =
+      typeof body.fileName === "string" ? body.fileName.trim() : "";
+
+    if (!blobPathname || !isOwnedBlobPathname(blobPathname, session.user.id)) {
+      return NextResponse.json({ error: "missing_file" }, { status: 400 });
+    }
+
+    const existing = await prisma.document.findFirst({
+      where: { fileUrl: blobPathname },
+      select: { id: true },
+    });
+    if (existing) {
+      return NextResponse.json({ error: "duplicate_upload" }, { status: 409 });
+    }
+
+    const cleanupUnownedBlob = () =>
+      deleteFile(blobPathname).catch((cleanupError) => {
+        console.error(
+          "[api/documents] dọn file blob không hợp lệ thất bại",
+          cleanupError,
+        );
+      });
+
+    const parsed = uploadDocumentSchema.safeParse({
+      title: body.title,
+      description: body.description,
+      keywords: body.keywords,
+      categoryId: body.categoryId,
+      grade: body.grade,
+      author: body.author,
+      sourceType: body.sourceType,
+      sourceDetail: body.sourceDetail,
+      copyrightConfirmed: body.copyrightConfirmed,
+    });
+
+    if (!parsed.success) {
+      await cleanupUnownedBlob();
+      return NextResponse.json(
+        {
+          error: "validation_error",
+          fieldErrors: parsed.error.flatten().fieldErrors,
+        },
+        { status: 400 },
+      );
+    }
+
+    const category = await prisma.category.findUnique({
+      where: { id: parsed.data.categoryId },
+    });
+    if (!category || !category.isPublic) {
+      await cleanupUnownedBlob();
+      return NextResponse.json(
+        {
+          error: "validation_error",
+          fieldErrors: {
+            categoryId: ["Chuyên đề không tồn tại hoặc không còn được sử dụng"],
+          },
+        },
+        { status: 400 },
+      );
+    }
+
+    let buffer: Buffer;
+    try {
+      buffer = await readBlobBuffer(blobPathname, MAX_SIZE_BYTES);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (code === "blob_too_large") {
+        await cleanupUnownedBlob();
+        return NextResponse.json(
+          {
+            error: "file_too_large",
+            maxSizeMb: Number(process.env.UPLOAD_MAX_SIZE_MB) || 25,
+          },
+          { status: 413 },
+        );
+      }
+      if (code === "blob_not_found") {
+        return NextResponse.json({ error: "missing_file" }, { status: 400 });
+      }
+      console.error("[api/documents] đọc blob thất bại", error);
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
+
+    if (buffer.length === 0) {
+      await cleanupUnownedBlob();
+      return NextResponse.json({ error: "empty_file" }, { status: 400 });
+    }
+
+    const detected = await fileTypeFromBuffer(buffer);
+    if (
+      !detected ||
+      !(ACCEPTED_DOCUMENT_TYPES as readonly string[]).includes(detected.mime)
+    ) {
+      await cleanupUnownedBlob();
+      return NextResponse.json(
+        {
+          error: "invalid_file_type",
+          message: "Chỉ chấp nhận file PDF, DOCX hoặc PPTX.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const slug = generateUniqueSlug(parsed.data.title);
+    const fileHash = createHash("sha256").update(buffer).digest("hex");
+    const fileName =
+      rawFileName.slice(0, 255) || blobPathname.split("/").pop() || "tai-lieu";
+
+    try {
+      const document = await prisma.document.create({
+        data: {
+          slug,
+          title: parsed.data.title,
+          description: parsed.data.description || null,
+          keywords: parseKeywords(parsed.data.keywords),
+          author: parsed.data.author || null,
+          grade: parsed.data.grade || null,
+          categoryId: parsed.data.categoryId,
+          uploaderId: session.user.id,
+          fileUrl: blobPathname,
+          fileName,
+          fileType: detected.mime,
+          fileSize: buffer.length,
+          fileHash,
+          sourceType: parsed.data.sourceType,
+          sourceDetail: parsed.data.sourceDetail || null,
+          copyrightConfirmedAt: new Date(),
+          status: "PENDING",
+        },
+        select: { id: true, slug: true, title: true },
+      });
+
+      revalidateTag("documents", "max");
+      revalidateTag("search", "max");
+      return NextResponse.json({ ok: true, document }, { status: 201 });
+    } catch (error) {
+      await cleanupUnownedBlob();
+      console.error("[api/documents]", error);
+      return NextResponse.json({ error: "internal_error" }, { status: 500 });
+    }
   }
 
   let formData: FormData;

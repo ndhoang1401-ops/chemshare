@@ -7,14 +7,16 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { del, get, put } from "@vercel/blob";
 
 /**
- * Lớp trừu tượng lưu trữ file — chạy trên Cloudflare R2 hoặc AWS S3 khi đã
- * cấu hình đủ biến môi trường STORAGE_*, ngược lại tự động lưu vào ổ đĩa
- * cục bộ (`storage-local/`, đã gitignore) và phục vụ qua
- * `app/api/files/[...key]/route.ts`. Chế độ local giúp test toàn bộ luồng
- * upload/tải xuống ngay mà không cần tài khoản R2/S3 trước — khi deploy
- * thật, chỉ cần điền `.env` là tự chuyển sang cloud, không cần sửa code.
+ * Lớp trừu tượng lưu trữ file — hỗ trợ 3 chế độ theo biến môi trường:
+ * 1. `"s3"`: Cloudflare R2 hoặc AWS S3 khi cấu hình đủ 4 biến `STORAGE_*`.
+ * 2. `"vercel-blob"`: Vercel Blob (store `private`) khi có `BLOB_READ_WRITE_TOKEN`
+ *    (hoặc cặp OIDC `VERCEL_OIDC_TOKEN` + `BLOB_STORE_ID`), phục vụ qua
+ *    `app/api/files/[...key]/route.ts` sau khi kiểm tra phân quyền.
+ * 3. `"local"`: lưu vào ổ đĩa cục bộ (`storage-local/`, đã gitignore) và
+ *    phục vụ qua `app/api/files/[...key]/route.ts` để test local.
  */
 
 const REQUIRED_CLOUD_VARS = [
@@ -24,13 +26,22 @@ const REQUIRED_CLOUD_VARS = [
   "STORAGE_SECRET_ACCESS_KEY",
 ] as const;
 
-const isCloudConfigured = REQUIRED_CLOUD_VARS.every(
-  (key) => !!process.env[key],
+const isS3Configured = REQUIRED_CLOUD_VARS.every((key) => !!process.env[key]);
+const isVercelBlobConfigured = Boolean(
+  process.env.BLOB_READ_WRITE_TOKEN ||
+  (process.env.VERCEL_OIDC_TOKEN && process.env.BLOB_STORE_ID),
 );
 
-export const storageMode: "cloud" | "local" = isCloudConfigured
-  ? "cloud"
-  : "local";
+export type StorageProvider = "s3" | "vercel-blob" | "local";
+
+export const storageProvider: StorageProvider = isS3Configured
+  ? "s3"
+  : isVercelBlobConfigured
+    ? "vercel-blob"
+    : "local";
+
+export const storageMode: "cloud" | "local" =
+  storageProvider === "local" ? "local" : "cloud";
 
 const LOCAL_STORAGE_DIR = path.join(process.cwd(), "storage-local");
 
@@ -66,7 +77,7 @@ export async function uploadFile(
   buffer: Buffer,
   contentType: string,
 ): Promise<string> {
-  if (storageMode === "cloud") {
+  if (storageProvider === "s3") {
     await getClient().send(
       new PutObjectCommand({
         Bucket: process.env.STORAGE_BUCKET!,
@@ -78,6 +89,16 @@ export async function uploadFile(
     return key;
   }
 
+  if (storageProvider === "vercel-blob") {
+    await put(key, buffer, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType,
+    });
+    return key;
+  }
+
   const filePath = localPathFor(key);
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, buffer);
@@ -85,8 +106,8 @@ export async function uploadFile(
 }
 
 /**
- * Trả về URL để tải/xem file (presigned URL có hạn dùng nếu cloud, hoặc
- * route nội bộ có kiểm tra đăng nhập nếu đang ở chế độ local).
+ * Trả về URL để tải/xem file (presigned URL có hạn dùng nếu dùng R2/S3, hoặc
+ * route nội bộ có kiểm tra quyền nếu đang ở chế độ Vercel Blob / local).
  */
 export async function getDownloadUrl(
   key: string,
@@ -94,7 +115,7 @@ export async function getDownloadUrl(
   disposition: "inline" | "attachment" = "attachment",
   fileName?: string,
 ): Promise<string> {
-  if (storageMode === "cloud") {
+  if (storageProvider === "s3") {
     const command = new GetObjectCommand({
       Bucket: process.env.STORAGE_BUCKET!,
       Key: key,
@@ -130,6 +151,31 @@ function sanitizeResponseFileName(fileName?: string): string {
   );
 }
 
+/** Lấy stream file từ Vercel Blob private store — dùng bởi app/api/files/[...key]. */
+export async function getBlobFile(key: string) {
+  return get(key, { access: "private" });
+}
+
+/** Đọc toàn bộ buffer file vừa upload lên Vercel Blob để kiểm tra magic bytes và SHA-256. */
+export async function readBlobBuffer(
+  key: string,
+  maxBytes?: number,
+): Promise<Buffer> {
+  const result = await get(key, { access: "private", useCache: false });
+  if (result?.statusCode !== 200) {
+    throw new Error("blob_not_found");
+  }
+  if (maxBytes !== undefined && result.blob.size > maxBytes) {
+    await result.stream.cancel().catch(() => {});
+    throw new Error("blob_too_large");
+  }
+  const buffer = Buffer.from(await new Response(result.stream).arrayBuffer());
+  if (maxBytes !== undefined && buffer.length > maxBytes) {
+    throw new Error("blob_too_large");
+  }
+  return buffer;
+}
+
 /** Đọc file trực tiếp từ ổ đĩa cục bộ — chỉ dùng bởi app/api/files/[...key], không dùng ở chế độ cloud. */
 export async function readLocalFile(key: string): Promise<Buffer> {
   const filePath = localPathFor(key);
@@ -137,13 +183,20 @@ export async function readLocalFile(key: string): Promise<Buffer> {
 }
 
 export async function deleteFile(key: string): Promise<void> {
-  if (storageMode === "cloud") {
+  if (storageProvider === "s3") {
     await getClient().send(
       new DeleteObjectCommand({
         Bucket: process.env.STORAGE_BUCKET!,
         Key: key,
       }),
     );
+    return;
+  }
+
+  if (storageProvider === "vercel-blob") {
+    await del(key).catch(() => {
+      // Không tồn tại thì thôi, không cần báo lỗi.
+    });
     return;
   }
 

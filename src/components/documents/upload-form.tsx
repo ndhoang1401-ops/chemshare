@@ -3,6 +3,7 @@
 import { type FormEvent, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { upload } from "@vercel/blob/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import { GRADE_LABELS } from "@/lib/constants";
 import {
   DOCUMENT_SOURCE_LABELS,
   DOCUMENT_SOURCE_VALUES,
+  uploadDocumentSchema,
 } from "@/lib/validators/document";
 
 interface CategoryOption {
@@ -22,6 +24,9 @@ interface CategoryOption {
 
 interface UploadFormProps {
   categories: CategoryOption[];
+  useClientBlobUpload?: boolean;
+  userId?: string;
+  maxSizeMb?: number;
 }
 
 interface FieldErrors {
@@ -36,10 +41,25 @@ interface FieldErrors {
   copyrightConfirmed?: string[];
 }
 
-const MAX_SIZE_MB_HINT = 25;
+const DEFAULT_MAX_SIZE_MB = 25;
 const ACCEPTED_HINT = ".pdf, .docx, .pptx";
+const ALLOWED_EXTENSIONS = new Set(["pdf", "docx", "pptx"]);
 
-export function UploadForm({ categories }: UploadFormProps) {
+function sanitizeBlobFileName(name: string): string {
+  const extMatch = /\.([a-zA-Z0-9]+)$/.exec(name);
+  const ext = extMatch ? extMatch[1].toLowerCase() : "pdf";
+  const withoutExt = name.replace(/\.[^./]+$/, "");
+  const safeBase =
+    withoutExt.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "tai-lieu";
+  return `${safeBase}.${ext}`;
+}
+
+export function UploadForm({
+  categories,
+  useClientBlobUpload = false,
+  userId,
+  maxSizeMb = DEFAULT_MAX_SIZE_MB,
+}: UploadFormProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -56,10 +76,85 @@ export function UploadForm({ categories }: UploadFormProps) {
     const formData = new FormData(event.currentTarget);
 
     startTransition(async () => {
-      const res = await fetch("/api/documents", {
-        method: "POST",
-        body: formData,
-      });
+      let res: Response;
+
+      if (useClientBlobUpload && userId) {
+        const payload = {
+          title: formData.get("title"),
+          description: formData.get("description"),
+          keywords: formData.get("keywords"),
+          categoryId: formData.get("categoryId"),
+          grade: formData.get("grade"),
+          author: formData.get("author"),
+          sourceType: formData.get("sourceType"),
+          sourceDetail: formData.get("sourceDetail"),
+          copyrightConfirmed: formData.get("copyrightConfirmed"),
+        };
+
+        const parsed = uploadDocumentSchema.safeParse(payload);
+        if (!parsed.success) {
+          setFieldErrors(parsed.error.flatten().fieldErrors);
+          return;
+        }
+
+        const file = formData.get("file");
+        if (!(file instanceof File) || file.size === 0) {
+          setFormError("Vui lòng chọn file để đăng tải.");
+          return;
+        }
+
+        if (file.size > maxSizeMb * 1024 * 1024) {
+          setFormError(
+            `File vượt quá dung lượng cho phép (tối đa ${maxSizeMb}MB).`,
+          );
+          return;
+        }
+
+        const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+        if (!ALLOWED_EXTENSIONS.has(ext)) {
+          setFormError("Chỉ chấp nhận file PDF, DOCX hoặc PPTX.");
+          return;
+        }
+
+        const uploadId =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID().replace(/-/g, "")
+            : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        const pathname = `documents/${userId}/${uploadId}/${sanitizeBlobFileName(file.name)}`;
+
+        let blobPathname: string;
+        try {
+          const blob = await upload(pathname, file, {
+            access: "private",
+            handleUploadUrl: "/api/documents/blob",
+            contentType: file.type || undefined,
+            multipart: file.size > 4 * 1024 * 1024,
+          });
+          blobPathname = blob.pathname;
+        } catch (error) {
+          console.error("[upload-form] lỗi upload blob", error);
+          setFormError(
+            "Không thể tải file lên kho lưu trữ. Vui lòng thử lại sau.",
+          );
+          return;
+        }
+
+        res = await fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...payload,
+            blobPathname,
+            fileName: file.name,
+          }),
+        });
+      } else {
+        res = await fetch("/api/documents", {
+          method: "POST",
+          body: formData,
+        });
+      }
+
       const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
@@ -80,9 +175,17 @@ export function UploadForm({ categories }: UploadFormProps) {
         return;
       }
 
-      if (data.error === "file_too_large") {
+      if (res.status === 413 || data.error === "file_too_large") {
         setFormError(
-          `File vượt quá dung lượng cho phép (tối đa ${data.maxSizeMb ?? MAX_SIZE_MB_HINT}MB).`,
+          `File vượt quá dung lượng cho phép (tối đa ${data.maxSizeMb ?? maxSizeMb}MB).`,
+        );
+        return;
+      }
+
+      if (data.error === "rate_limited") {
+        setFormError(
+          data.message ??
+            "Bạn đã đăng quá nhiều tài liệu trong thời gian ngắn, vui lòng thử lại sau.",
         );
         return;
       }
@@ -181,11 +284,7 @@ export function UploadForm({ categories }: UploadFormProps) {
 
       <div>
         <Label htmlFor="keywords">Từ khóa (cách nhau bởi dấu phẩy)</Label>
-        <Input
-          id="keywords"
-          name="keywords"
-          placeholder="axit, bazơ, KHTN 8"
-        />
+        <Input id="keywords" name="keywords" placeholder="axit, bazơ, KHTN 8" />
         <FieldError>{fieldErrors.keywords?.[0]}</FieldError>
       </div>
 
@@ -245,7 +344,11 @@ export function UploadForm({ categories }: UploadFormProps) {
           />
           <span className="text-ink">
             Tôi cam kết có quyền chia sẻ tài liệu này, tuân thủ{" "}
-            <Link href="/terms" target="_blank" className="text-flame underline">
+            <Link
+              href="/terms"
+              target="_blank"
+              className="text-flame underline"
+            >
               Điều khoản sử dụng
             </Link>{" "}
             và{" "}
@@ -276,7 +379,7 @@ export function UploadForm({ categories }: UploadFormProps) {
           className="text-ink file:border-line file:bg-paper-raised file:text-ink hover:file:border-flame hover:file:text-flame block w-full text-sm file:mr-4 file:rounded-[var(--radius-tile)] file:border file:px-3 file:py-2 file:text-sm file:font-medium"
         />
         <p className="text-ink-soft mt-1.5 text-xs">
-          Chấp nhận {ACCEPTED_HINT} · tối đa {MAX_SIZE_MB_HINT}MB
+          Chấp nhận {ACCEPTED_HINT} · tối đa {maxSizeMb}MB
           {fileName && (
             <>
               {" "}
